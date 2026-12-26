@@ -1,0 +1,10 @@
+{
+  "name": "@yek/server", "version": "1.0.0", "private": true, "type": "module",
+  "scripts": {
+    "dev": "tsx watch src/dev.ts",
+    "build": "esbuild src/main.ts --bundle --platform=node --format=esm --target=node20 --outfile=dist/server.js --external:pg-native --banner:js=\"import{createRequire}from'module';const require=createRequire(import.meta.url);\"",
+    "start": "node dist/server.js"
+  },
+  "dependencies": { "@yek/engine": "1.0.0", "@yek/net": "1.0.0", "ioredis": "^5", "pg": "^8", "ws": "^8" },
+  "devDependencies": { "embedded-postgres": "18.7.0-beta.19" }
+}

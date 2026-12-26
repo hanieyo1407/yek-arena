@@ -1,0 +1,298 @@
+# Makes a release. A tag such as v1.0.0 tests the project, builds and checks every package on its own system, and puts them on
+# a GitHub release with notes. Started by hand it does the same without publishing. docs/RELEASE.md explains every part.
+name: Release
+on:
+  push: { tags: ["v*"] }
+  workflow_dispatch:
+concurrency: { group: "release-${{ github.ref }}", cancel-in-progress: false }
+permissions: { contents: read }
+env:
+  # Repository variable: the address of your online server. Players can also enter one in Settings.
+  VITE_SERVER_URL: ${{ vars.SERVER_URL }}
+defaults: { run: { shell: bash } }
+
+jobs:
+  check:
+    name: Version, tag and changelog
+    runs-on: ubuntu-24.04
+    outputs: { trial: "${{ steps.check.outputs.trial }}" }
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - id: check
+        run: npm run -s release -- check ${TAG:+"$TAG"}
+        env: { TAG: "${{ github.ref_type == 'tag' && github.ref_name || '' }}" }
+
+  test:
+    name: Tests
+    needs: check
+    uses: ./.github/workflows/test.yml
+
+  linux:
+    name: ${{ matrix.target }}
+    needs: test
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { target: linux-x64, os: ubuntu-24.04 }
+          - { target: linux-arm64, os: ubuntu-24.04-arm }
+    runs-on: ${{ matrix.os }}
+    # A Linux program needs at least the glibc of the system it was built on. This one is the oldest with WebKitGTK 4.1.
+    container: ubuntu:22.04
+    env:
+      DEBIAN_FRONTEND: noninteractive
+      # The tools that make an AppImage are AppImages themselves, and a container cannot mount them.
+      APPIMAGE_EXTRACT_AND_RUN: "1"
+    steps:
+      - run: apt-get update && apt-get install -y --no-install-recommends build-essential ca-certificates curl dbus-x11 desktop-file-utils file git libayatana-appindicator3-dev librsvg2-dev libwebkit2gtk-4.1-dev patchelf unzip webkit2gtk-driver wget xauth xdg-utils xvfb
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 22 }
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with: { workspaces: apps/desktop/src-tauri, key: "${{ matrix.target }}" }
+      - run: npm ci
+      - run: npm run build -w @yek/desktop -- --bundles deb,rpm,appimage
+      - name: Check what was built, and give it its names
+        run: npm run -s release -- pack ${{ matrix.target }} apps/desktop/src-tauri/target/release/bundle out
+      - name: Install the package, then let two copies of the app play
+        run: apt-get install -y ./out/*.deb && xvfb-run -a dbus-run-session -- npm run test:e2e -- desktop
+        env: { WEBDRIVER: WebKitWebDriver, DESKTOP_APP: /usr/bin/yek-arena }
+      - name: Start the AppImage
+        run: |
+          code=0; xvfb-run -a dbus-run-session -- timeout 20 out/*.AppImage || code=$?
+          [ "$code" = 124 ] || { echo "The app ended by itself with code $code"; exit 1; }
+      - uses: actions/upload-artifact@v7
+        with: { name: "packages-${{ matrix.target }}", path: out, if-no-files-found: error }
+
+  windows:
+    name: ${{ matrix.target }}
+    needs: test
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { target: windows-x64, rust: x86_64-pc-windows-msvc }
+          # Compiled on x64: Microsoft's tools do that, and the programs that make the installers only exist for x64. It is started on ARM below.
+          - { target: windows-arm64, rust: aarch64-pc-windows-msvc }
+    runs-on: windows-2025
+    env: { HAS_KEY: "${{ secrets.WINDOWS_CERTIFICATE != '' }}" }
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 22, cache: npm }
+      - uses: dtolnay/rust-toolchain@stable
+        with: { targets: "${{ matrix.rust }}" }
+      - uses: Swatinem/rust-cache@v2
+        with: { workspaces: apps/desktop/src-tauri, key: "${{ matrix.target }}" }
+      - run: npm ci
+      - name: Read the certificate
+        if: env.HAS_KEY == 'true'
+        shell: pwsh
+        run: |
+          $file = Join-Path $env:RUNNER_TEMP 'yek.pfx'
+          [IO.File]::WriteAllBytes($file, [Convert]::FromBase64String($env:CERTIFICATE))
+          $cert = Import-PfxCertificate -FilePath $file -CertStoreLocation Cert:\CurrentUser\My -Password (ConvertTo-SecureString $env:PASSWORD -Force -AsPlainText)
+          Remove-Item $file
+          @{ bundle = @{ windows = @{ certificateThumbprint = $cert.Thumbprint; digestAlgorithm = 'sha256'; timestampUrl = 'http://timestamp.digicert.com' } } } | ConvertTo-Json -Depth 5 | Set-Content signing.json
+        env: { CERTIFICATE: "${{ secrets.WINDOWS_CERTIFICATE }}", PASSWORD: "${{ secrets.WINDOWS_CERTIFICATE_PASSWORD }}" }
+      - name: Build
+        run: |
+          signing=(); if [ "$HAS_KEY" = true ]; then signing=(--config "$GITHUB_WORKSPACE/signing.json"); fi
+          npm run build -w @yek/desktop -- --target ${{ matrix.rust }} --bundles nsis,msi "${signing[@]}"
+      - name: Check what was built, and give it its names
+        run: npm run -s release -- pack ${{ matrix.target }} apps/desktop/src-tauri/target/${{ matrix.rust }}/release/bundle out
+      - name: Ask Windows whether the signatures are valid
+        if: env.HAS_KEY == 'true'
+        shell: pwsh
+        run: Get-ChildItem out -Include *.exe, *.msi -Recurse | ForEach-Object { $s = Get-AuthenticodeSignature $_; "$($_.Name) $($s.Status)"; if ($s.Status -ne 'Valid') { exit 1 } }
+      - uses: actions/upload-artifact@v7
+        with: { name: "packages-${{ matrix.target }}", path: out, if-no-files-found: error }
+
+  windows-start:
+    name: ${{ matrix.target }} starts
+    needs: windows
+    if: ${{ !cancelled() && needs.windows.result != 'skipped' }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { target: windows-x64, os: windows-2025 }
+          - { target: windows-arm64, os: windows-11-arm }
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/download-artifact@v8
+        with: { name: "packages-${{ matrix.target }}", path: out }
+      - name: Install, start and remove the app with both installers
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          function Start-Game($exe) {
+            if (-not (Test-Path $exe)) { throw "$exe was not installed" }
+            $p = Start-Process $exe -PassThru; Start-Sleep 20
+            if ($p.HasExited) { throw "The app ended by itself with code $($p.ExitCode)" }
+            $p.Refresh(); if ($p.MainWindowTitle -ne 'YEK! Arena') { throw "The window is called '$($p.MainWindowTitle)'" }
+            Stop-Process $p; $p.WaitForExit(); Start-Sleep 2
+          }
+          $setup = Get-Item out/*.exe; $msi = Get-Item out/*.msi
+          Start-Process $setup -ArgumentList '/S' -Wait
+          $folder = Join-Path $env:LOCALAPPDATA 'YEK! Arena'; Start-Game (Join-Path $folder 'yek-arena.exe')
+          Start-Process (Join-Path $folder 'uninstall.exe') -ArgumentList '/S' -Wait
+          $r = Start-Process msiexec -ArgumentList '/i', "`"$msi`"", '/qn', '/norestart' -Wait -PassThru
+          if ($r.ExitCode) { throw "The .msi was refused with code $($r.ExitCode)" }
+          Start-Game (Join-Path $env:ProgramFiles 'YEK! Arena\yek-arena.exe')
+
+  macos:
+    name: ${{ matrix.target }}
+    needs: test
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { target: macos-arm64, os: macos-15, rust: aarch64-apple-darwin, compile: aarch64-apple-darwin }
+          - { target: macos-x64, os: macos-15-intel, rust: x86_64-apple-darwin, compile: x86_64-apple-darwin }
+          - { target: macos-universal, os: macos-15, rust: universal-apple-darwin, compile: "aarch64-apple-darwin,x86_64-apple-darwin" }
+    runs-on: ${{ matrix.os }}
+    env: { HAS_KEY: "${{ secrets.APPLE_CERTIFICATE != '' }}", HAS_API: "${{ secrets.APPLE_API_KEY_P8 != '' }}" }
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 22, cache: npm }
+      - uses: dtolnay/rust-toolchain@stable
+        with: { targets: "${{ matrix.compile }}" }
+      - uses: Swatinem/rust-cache@v2
+        with: { workspaces: apps/desktop/src-tauri, key: "${{ matrix.target }}" }
+      - run: npm ci
+      - name: Test the move of older saves
+        run: rustc --edition 2021 --test apps/desktop/src-tauri/src/adopt.rs -o "$RUNNER_TEMP/adopt" && "$RUNNER_TEMP/adopt"
+      - name: Prepare signing
+        # Tauri takes a variable that is empty for one that is set, so each is only set if there is something in it.
+        # Without a certificate the app is sealed but names nobody. Apple silicon refuses programs without any seal.
+        run: |
+          if [ "$HAS_KEY" = true ]; then
+            { echo "APPLE_CERTIFICATE=$CERTIFICATE"; echo "APPLE_CERTIFICATE_PASSWORD=$PASSWORD"; echo "APPLE_SIGNING_IDENTITY=$IDENTITY"; } >> "$GITHUB_ENV"
+            if [ "$HAS_API" = true ]; then
+              printf '%s' "$P8" > "$RUNNER_TEMP/api-key.p8"
+              { echo "APPLE_API_ISSUER=$ISSUER"; echo "APPLE_API_KEY=$KEY_ID"; echo "APPLE_API_KEY_PATH=$RUNNER_TEMP/api-key.p8"; } >> "$GITHUB_ENV"
+            fi
+          else echo "APPLE_SIGNING_IDENTITY=-" >> "$GITHUB_ENV"; fi
+        env: { CERTIFICATE: "${{ secrets.APPLE_CERTIFICATE }}", PASSWORD: "${{ secrets.APPLE_CERTIFICATE_PASSWORD }}", IDENTITY: "${{ secrets.APPLE_SIGNING_IDENTITY }}", ISSUER: "${{ secrets.APPLE_API_ISSUER }}", KEY_ID: "${{ secrets.APPLE_API_KEY }}", P8: "${{ secrets.APPLE_API_KEY_P8 }}" }
+      - run: npm run build -w @yek/desktop -- --target ${{ matrix.rust }} --bundles app,dmg
+      - name: Check what was built, and give it its names
+        run: npm run -s release -- pack ${{ matrix.target }} apps/desktop/src-tauri/target/${{ matrix.rust }}/release/bundle out
+      - name: Start the app from the disk image
+        run: |
+          hdiutil attach -nobrowse -mountpoint /tmp/yek out/*.dmg && cp -R "/tmp/yek/YEK! Arena.app" /Applications/ && hdiutil detach /tmp/yek
+          open -a "/Applications/YEK! Arena.app" && sleep 20 && pgrep -x yek-arena
+      - uses: actions/upload-artifact@v7
+        with: { name: "packages-${{ matrix.target }}", path: out, if-no-files-found: error }
+
+  android:
+    needs: test
+    runs-on: ubuntu-24.04
+    env: { HAS_KEY: "${{ secrets.YEK_KEYSTORE_BASE64 != '' }}" }
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 22, cache: npm }
+      - uses: actions/setup-java@v6
+        with: { distribution: temurin, java-version: 21, cache: gradle }
+      - run: npm ci
+      - run: npm run sync:android -w @yek/mobile
+      - name: Build
+        # Without a key the packages stay unsigned. They are still built and checked, but not offered to players.
+        run: |
+          if [ "$HAS_KEY" = true ]; then printf '%s' "$KEYSTORE" | base64 -d > "$RUNNER_TEMP/yek.jks"; export YEK_KEYSTORE="$RUNNER_TEMP/yek.jks"; fi
+          cd apps/mobile/android && ./gradlew assembleRelease bundleRelease; rm -f "$RUNNER_TEMP/yek.jks"
+        env: { KEYSTORE: "${{ secrets.YEK_KEYSTORE_BASE64 }}", YEK_KEYSTORE_PASSWORD: "${{ secrets.YEK_KEYSTORE_PASSWORD }}", YEK_KEY_ALIAS: "${{ secrets.YEK_KEY_ALIAS }}", YEK_KEY_PASSWORD: "${{ secrets.YEK_KEY_PASSWORD }}" }
+      - name: Check what was built, and give it its names
+        run: npm run -s release -- pack android apps/mobile/android/app/build/outputs out
+      - uses: actions/upload-artifact@v7
+        with: { name: packages-android, path: out, if-no-files-found: error }
+      # The same app with a test key, to start it on an emulator: an unsigned one cannot be installed.
+      - run: cd apps/mobile/android && ./gradlew assembleDebug
+      - uses: actions/upload-artifact@v7
+        with: { name: android-test, path: apps/mobile/android/app/build/outputs/apk/debug/app-debug.apk }
+
+  android-start:
+    name: android starts
+    needs: android
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/download-artifact@v8
+        with: { name: android-test }
+      - name: Allow the emulator to use the processor directly
+        run: echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules && sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          arch: x86_64
+          target: google_apis
+          disable-animations: true
+          script: |
+            adb install app-debug.apk
+            adb shell am start -W -n com.yekarena.app/.MainActivity
+            sleep 25
+            adb logcat -d | grep -E "FATAL EXCEPTION|E Capacitor" && exit 1 || true
+            adb shell pidof com.yekarena.app
+
+  ios:
+    needs: test
+    runs-on: macos-15
+    env: { HAS_API: "${{ secrets.APPLE_API_KEY_P8 != '' && secrets.APPLE_TEAM_ID != '' }}" }
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: npm run build -w @yek/client && cd apps/mobile && npx cap sync ios
+      - name: Compile for the simulator, which needs no Apple account
+        run: xcodebuild -workspace App.xcworkspace -scheme App -sdk iphonesimulator -configuration Debug CODE_SIGNING_ALLOWED=NO build
+        working-directory: apps/mobile/ios/App
+      - name: Make the file for App Store Connect
+        # Apple only takes apps through its own store and TestFlight, so this file is never put on the release page.
+        if: env.HAS_API == 'true'
+        run: |
+          printf '%s' "$P8" > "$RUNNER_TEMP/api-key.p8"
+          login=(-allowProvisioningUpdates -authenticationKeyPath "$RUNNER_TEMP/api-key.p8" -authenticationKeyID "$KEY_ID" -authenticationKeyIssuerID "$ISSUER")
+          xcodebuild -workspace App.xcworkspace -scheme App -destination generic/platform=iOS -configuration Release -archivePath "$RUNNER_TEMP/App.xcarchive" "${login[@]}" DEVELOPMENT_TEAM="$TEAM" CURRENT_PROJECT_VERSION="$GITHUB_RUN_NUMBER" archive
+          plutil -create xml1 "$RUNNER_TEMP/export.plist" && plutil -insert method -string app-store-connect "$RUNNER_TEMP/export.plist" && plutil -insert teamID -string "$TEAM" "$RUNNER_TEMP/export.plist"
+          xcodebuild -exportArchive -archivePath "$RUNNER_TEMP/App.xcarchive" -exportOptionsPlist "$RUNNER_TEMP/export.plist" -exportPath "$RUNNER_TEMP/ipa" "${login[@]}"
+          rm "$RUNNER_TEMP/api-key.p8"; lipo -archs "$RUNNER_TEMP/App.xcarchive/Products/Applications/App.app/App"
+        working-directory: apps/mobile/ios/App
+        env: { P8: "${{ secrets.APPLE_API_KEY_P8 }}", KEY_ID: "${{ secrets.APPLE_API_KEY }}", ISSUER: "${{ secrets.APPLE_API_ISSUER }}", TEAM: "${{ secrets.APPLE_TEAM_ID }}" }
+      - if: env.HAS_API == 'true'
+        uses: actions/upload-artifact@v7
+        with: { name: ios-app-store, path: "${{ runner.temp }}/ipa/*.ipa", if-no-files-found: error }
+
+  report:
+    name: Release notes
+    needs: [check, test, linux, windows, windows-start, macos, android, android-start, ios]
+    if: ${{ !cancelled() && needs.test.result == 'success' }}
+    runs-on: ubuntu-24.04
+    # Only needed to write the release, which only happens for a tag.
+    permissions: { contents: write }
+    env: { GOOD: "${{ !contains(needs.*.result, 'failure') && !contains(needs.*.result, 'cancelled') }}" }
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - uses: actions/download-artifact@v8
+        with: { pattern: packages-*, path: release, merge-multiple: true }
+      - id: notes
+        run: |
+          mkdir -p release && npm run -s release -- notes release
+          { cat release/RELEASE_NOTES.md; echo; echo "## Jobs"; echo; jq -r 'to_entries[] | "- \(.key): \(.value.result)"' <<< "$RESULTS"; } >> "$GITHUB_STEP_SUMMARY"
+        env: { RESULTS: "${{ toJSON(needs) }}" }
+      - name: Publish, or keep a draft for a person to decide if any job failed
+        if: github.ref_type == 'tag' && steps.notes.outputs.files != '0'
+        run: |
+          cd release; trial=(); if [ "$TRIAL" = true ]; then trial=(--prerelease); fi
+          gh release view "$TAG" > /dev/null 2>&1 || gh release create "$TAG" --draft --verify-tag --title "YEK! Arena ${TAG#v}" --notes-file RELEASE_NOTES.md "${trial[@]}"
+          xargs -d '\n' gh release upload "$TAG" --clobber < UPLOAD.txt
+          if [ "$GOOD" = true ]; then gh release edit "$TAG" --draft=false; else echo "::error::Some jobs failed. The release is a draft: see the summary of this run, then publish or delete it."; exit 1; fi
+        env: { GH_TOKEN: "${{ github.token }}", GH_REPO: "${{ github.repository }}", TAG: "${{ github.ref_name }}", TRIAL: "${{ needs.check.outputs.trial }}" }

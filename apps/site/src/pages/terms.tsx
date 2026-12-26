@@ -1,0 +1,43 @@
+import { CONFIG, CONTACT, isPhone, mailHref, PUBLISHER, REPO_URL, telHref, VERSION } from '../lib/config.ts';
+import { FIGURES } from '../lib/figures.ts';
+import { A, Go, HOST, Note, PageHead, PlayGo } from '../lib/parts.tsx';
+import { Rise } from '../lib/motion.tsx';
+
+export function Terms() {
+  return (
+    <>
+      <PageHead eyebrow="Terms of service" title="Terms of YEK! Arena" lead="This page describes what the software of YEK! Arena is, who is responsible for it, and the rules that the game itself enforces. It is not yet a complete set of terms of service: the legal terms still have to be written and published by the publisher.">
+        <div className="row"><a className="btn btn-go" href="#to-be-added">What still has to be added</a><a className="btn btn-line" href="#in-short">Read the description</a></div></PageHead>
+      <section className="section tight" aria-label="Status of this page"><div className="wrap">
+        <Note tone="warn" icon="info"><b>This is a draft, written from the code.</b> No complete legal terms of use have been provided yet. The description below is accurate for the software, and the people responsible are named, but it does not stand in for terms that a publisher and an operator must agree to and publish.</Note>
+        <dl className="facts" style={{ marginTop: '1.5rem' }} data-testid="terms-status">
+          <dt>Version</dt><dd>Draft of {new Date(`${__BUILT__}T12:00:00`).toLocaleDateString('en', { day: 'numeric', month: 'long', year: 'numeric' })}, written from the code of version {VERSION}</dd>
+          <dt>Who owns and publishes the game</dt><dd>{PUBLISHER ? `${PUBLISHER}${CONFIG.country ? `, ${CONFIG.country}` : ''}` : 'Not named yet. To be added by the publisher.'}</dd>
+          <dt>Who runs the online service of this website</dt><dd>{CONFIG.operator || 'Not named yet. To be added by the operator of this server.'}</dd>
+          <dt>Contact</dt><dd>{CONTACT.length ? CONTACT.map((v, i) => <span key={v}>{i > 0 && ', '}<a className="text-link" href={isPhone(v) ? telHref(v) : mailHref(v)}>{v}</a></span>) : 'No contact address has been provided yet.'}</dd>
+          <dt>Complete terms of service</dt><dd>Not provided yet</dd>
+        </dl>
+      </div></section>
+      <section className="section deep" id="in-short" aria-labelledby="short-title"><div className="wrap">
+        <div className="grid g2">
+          <Rise as="article" className="card-box deep-box" delay={0}><h2 id="short-title" style={{ fontSize: '1.5rem' }}>What the game is</h2><p>YEK! Arena is a free card game for two to ten players. It can be played in the browser, on Windows, macOS, Linux, Android and iPhone and iPad, online, on a local network and offline against the computer.</p><p>The game contains no purchases and no advertisements. Nothing in it can be bought with money.</p></Rise>
+          <Rise as="article" className="card-box deep-box" delay={80}><h2 style={{ fontSize: '1.5rem' }}>What an account is</h2><p>An account is a player name and a password, with no e-mail address. It belongs to whoever knows the password. If the password is forgotten, the software cannot reset it, and nobody can send a new one.</p><p>A guest can play at casual tables without an account. An account is needed for ranked play, friends, teams and tournaments.</p></Rise>
+          <Rise as="article" className="card-box deep-box" delay={0}><h2 style={{ fontSize: '1.5rem' }}>The rules the game enforces</h2><ul className="plain-list"><li>Only online matches in which every seat is a person change a rating.</li><li>Some actions are limited in number and frequency, such as creating rooms, sending messages and making reports.</li><li>The host of a room can switch chat off, remove a player and close the room.</li><li>Any player can report another. Reports are kept for whoever runs the server.</li><li>Teams have a captain who controls membership.</li><li>Players can block each other.</li></ul></Rise>
+          <Rise as="article" className="card-box deep-box" delay={80}><h2 style={{ fontSize: '1.5rem' }}>Honesty at the table</h2><p>The game expects players to use one account each, to play their own seats and to be fair to the others at the table. The software limits what a single account can do to another account’s rating in a day, and records every rated match.</p></Rise>
+          <Rise as="article" className="card-box deep-box" delay={0}><h2 style={{ fontSize: '1.5rem' }}>Leaving</h2><p>An account can be deleted by its owner at any time, in the game under Me. Deleting it removes the sign-ins, friendships, results, progress and the teams it leads. Local progress in a browser or app can be removed by deleting the site data or the app.</p></Rise>
+          <Rise as="article" className="card-box deep-box" delay={80}><h2 style={{ fontSize: '1.5rem' }}>What is not promised</h2><ul className="plain-list"><li>The software is provided as it is, without warranty of any kind.</li><li>Online play depends on a server being reachable. Offline play does not.</li><li>Stored progress on a device can be lost if the browser or the device clears it.</li><li>This version of the software has not been through a security audit.</li><li>Availability, backup and deletion periods of a particular server are for its operator to state.</li></ul></Rise>
+          <Rise as="article" className="card-box deep-box" delay={0}><h2 style={{ fontSize: '1.5rem' }}>Names and ownership</h2><p>YEK! Arena has its own name, logo, cards, faces and artwork. The game is inspired by the family of colour-and-number card games and is not connected to, endorsed by or affiliated with the maker of any other card game.</p><p>The software was written from scratch.{REPO_URL ? <> Its source code is published in the <a className="text-link" href={REPO_URL} rel="noopener noreferrer">repository on GitHub</a>. Which licence applies to it is stated there, and not on this page.</> : ' The address of its source code, and the licence that applies to it, have not been set for this copy of the website.'}</p><p><b>Installing an app.</b> Installers that are not signed yet make Windows and macOS warn or block the first start. Installing such a file is your decision; the <A className="text-link" href="/downloads">downloads page</A> says what each system will show and how to compare a file with its checksum.</p><p><b>Ending an online service.</b> The server saves running games and unfinished tournaments so that a restart does not lose them. Whether, when and with what notice an operator ends a service is for the operator to state; the software contains nothing about it.</p></Rise>
+          <Rise as="article" className="card-box deep-box" delay={80}><h2 style={{ fontSize: '1.5rem' }}>This website</h2><p>This website is served at {HOST} and contains the game itself. It describes the software and links only to files that exist. The <A className="text-link" href="/privacy">privacy page</A> says what the software stores.</p></Rise>
+        </div>
+      </div></section>
+      <section className="section tight" id="to-be-added" aria-labelledby="added-title"><div className="wrap">
+        <h2 id="added-title" style={{ fontSize: 'clamp(1.6rem, 3vw, 2.3rem)', marginBottom: '1rem' }}>What is missing from this page.</h2>
+        <p className="lead" style={{ marginBottom: '1.25rem' }}>These belong to the people who publish and run the service. They cannot be written from the code.</p>
+        <ul className="plain-list"><li>The legal terms of use themselves: who offers the game and the service, and under which law and place disputes are decided.</li><li>Rules of conduct for players on a particular server, and what the operator may do to an account that breaks them.</li><li>The operator’s right to suspend or end the service, and how announced.</li><li>The licence of the software and the terms for the artwork.</li><li>Rules and privacy terms required by an app store for the phone apps.</li><li>The date on which the terms take effect, and the place and law under which they are agreed.</li></ul>
+        <p className="sub" style={{ marginTop: '1.25rem' }}>Until these are added, treat this page as a description of the software, not as an agreement with anybody.</p>
+      </div></section>
+      <section className="section deep" aria-label="Continue"><div className="wrap"><div className="row"><Go href="/privacy" tone="white">Privacy</Go><Go href="/about#contact" tone="line">Contact</Go><PlayGo tone="quiet">Play now</PlayGo><span className="tag line">Version {VERSION} · {FIGURES.players} players</span></div></div></section>
+    </>
+  );
+}
+export default Terms;

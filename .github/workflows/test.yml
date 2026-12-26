@@ -1,0 +1,33 @@
+name: Tests
+on:
+  # Tags are tested by the release workflow, which calls this one.
+  push: { branches: ["**"] }
+  pull_request:
+  workflow_call:
+permissions: { contents: read }
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 22, cache: npm }
+      - uses: actions/setup-java@v6
+        with: { distribution: temurin, java-version: 21 }
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with: { workspaces: native/lan-core }
+      - run: npm ci
+      - run: npm run typecheck
+      # The LAN tests connect the desktop (Rust), Android (Java) and Node relays with each other.
+      - run: cargo build --release --manifest-path native/lan-core/Cargo.toml
+      - run: apps/mobile/relay-java/build.sh "$RUNNER_TEMP/relay-java"
+      - run: rustc --edition 2021 --test apps/desktop/src-tauri/src/adopt.rs -o "$RUNNER_TEMP/adopt" && "$RUNNER_TEMP/adopt"
+      # One test restarts the deployed server and expects its rooms back from Redis.
+      - run: sudo apt-get update && sudo apt-get install -y redis-server
+      - run: npm test
+        env: { JAVA_RELAY: "${{ runner.temp }}/relay-java" }
+      - run: npx playwright install --with-deps chromium-headless-shell
+      # The website is built as it is built for a release, and opened in a browser by tests/e2e/site.test.ts.
+      - run: npm run build -w @yek/client && npm run build -w @yek/site
+      - run: npm run test:e2e

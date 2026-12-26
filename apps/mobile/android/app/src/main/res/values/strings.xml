@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name" translatable="false">YEK! Arena</string>
+    <string name="title_activity_main" translatable="false">YEK! Arena</string>
+    <string name="package_name" translatable="false">com.yekarena.app</string>
+    <string name="custom_url_scheme" translatable="false">yekarena</string>
+    <string name="channel_hosting">Hosting a local game</string>
+    <string name="channel_turns">Your turn</string>
+    <string name="hosting_title">You are hosting a local game</string>
+    <string name="hosting_text">Keep the app open. The game pauses if it closes.</string>
+</resources>

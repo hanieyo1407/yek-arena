@@ -1,0 +1,12 @@
+**/node_modules
+**/dist
+**/target
+**/build
+**/.gradle
+**/.data
+**/.env
+.git
+apps/mobile/android
+apps/mobile/ios
+native
+tests

@@ -1,0 +1,1 @@
+{ "name": "@yek/release-targets", "version": "1.0.0", "private": true, "type": "module", "main": "targets.ts", "types": "targets.ts" }

@@ -1,0 +1,60 @@
+apply plugin: 'com.android.application'
+
+// Release signing: keystore.properties next to this folder's settings.gradle, or the four environment variables. See docs/BUILD-MOBILE.md.
+def signing = new Properties(), signingFile = rootProject.file('keystore.properties')
+if (signingFile.exists()) signingFile.withInputStream { signing.load(it) }
+def secret = { key, env -> signing.getProperty(key) ?: System.getenv(env) }
+
+// The version comes from the package.json of the whole project. Play needs a number that grows: 1.2.3 becomes 1020399, and
+// its trial version 1.2.3-4 becomes 1020304, so that the finished one is always the newer one.
+def appVersion = new groovy.json.JsonSlurper().parse(rootProject.file('../../../package.json')).version
+def (major, minor, patch, trial) = (appVersion.tokenize('.-').collect { it as int } + [99]).take(4)
+def appCode = ((major * 100 + minor) * 100 + patch) * 100 + trial
+
+android {
+    namespace "com.yekarena.app"
+    compileSdk rootProject.ext.compileSdkVersion
+    defaultConfig {
+        applicationId "com.yekarena.app"
+        minSdkVersion rootProject.ext.minSdkVersion
+        targetSdkVersion rootProject.ext.targetSdkVersion
+        versionCode appCode
+        versionName appVersion
+        aaptOptions {
+            ignoreAssetsPattern '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
+        }
+    }
+    signingConfigs {
+        release {
+            if (secret('storeFile', 'YEK_KEYSTORE')) {
+                storeFile rootProject.file(secret('storeFile', 'YEK_KEYSTORE'))
+                storePassword secret('storePassword', 'YEK_KEYSTORE_PASSWORD')
+                keyAlias secret('keyAlias', 'YEK_KEY_ALIAS')
+                keyPassword secret('keyPassword', 'YEK_KEY_PASSWORD')
+            }
+        }
+    }
+    buildTypes {
+        release {
+            minifyEnabled false
+            if (signingConfigs.release.storeFile) signingConfig signingConfigs.release
+        }
+    }
+    packagingOptions { resources { excludes += ['META-INF/INDEX.LIST', 'META-INF/DEPENDENCIES'] } }
+}
+
+repositories { flatDir { dirs '../capacitor-cordova-android-plugins/src/main/libs', 'libs' } }
+
+dependencies {
+    implementation "androidx.appcompat:appcompat:$androidxAppCompatVersion"
+    implementation "androidx.coordinatorlayout:coordinatorlayout:$androidxCoordinatorLayoutVersion"
+    implementation "androidx.core:core-splashscreen:$coreSplashScreenVersion"
+    // Local games: sockets and discovery (see Relay.java).
+    implementation 'org.java-websocket:Java-WebSocket:1.6.0'
+    implementation 'org.jmdns:jmdns:3.6.1'
+    runtimeOnly 'org.slf4j:slf4j-nop:2.0.17'
+    implementation project(':capacitor-android')
+    implementation project(':capacitor-cordova-android-plugins')
+}
+
+apply from: 'capacitor.build.gradle'

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="channel_hosting">Partie locale hébergée</string>
+    <string name="channel_turns">À toi de jouer</string>
+    <string name="hosting_title">Tu héberges une partie locale</string>
+    <string name="hosting_text">Garde l\'application ouverte. La partie s\'arrête si elle se ferme.</string>
+</resources>

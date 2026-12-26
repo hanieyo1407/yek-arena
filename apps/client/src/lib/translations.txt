@@ -1,0 +1,846 @@
++{n} XP | +{n} XP | +{n} XP
+# to # letters or digits | # à # lettres ou chiffres | # a # letras ou algarismos
+#v#, #v#, #v# or your own line-up. | #c#, #c#, #c# ou ta propre formule. | #x#, #x#, #x# ou à sua maneira.
+# to # letters, digits or underscores. Everybody can see it. | # à # lettres, chiffres ou tirets bas. Tout le monde le voit. | # a # letras, algarismos ou sublinhados. Todos o podem ver.
+A # swaps hands with a player you choose, a # passes every hand along. | Un # échange ta main avec le joueur de ton choix, un # fait tourner toutes les mains. | Um # troca a mão com o jogador escolhido, um # faz rodar todas as mãos.
+A browser cannot host. Install the app on a phone or computer to host, or join a game by its address here. | Un navigateur ne peut pas héberger. Installe l'application sur un téléphone ou un ordinateur, ou rejoins une partie par son adresse ici. | Um navegador não pode alojar jogos. Instale a aplicação num telemóvel ou computador, ou entre num jogo pelo endereço aqui.
+A computer takes your seat and the match counts as lost. | Un ordinateur prend ta place et la partie compte comme perdue. | Um computador fica com o seu lugar e a partida conta como derrota.
+A fixed number of games. Sides earn league points by finishing order in each one. | Un nombre fixe de manches. Chaque camp marque des points de ligue selon son rang. | Um número fixo de jogos. Cada lado ganha pontos conforme a posição em cada um.
+A game you were hosting was interrupted. | Une partie que tu hébergeais a été interrompue. | Um jogo que estava a alojar foi interrompido.
+A goal, a table and a reward. | Un objectif, une table et une récompense. | Um objetivo, uma mesa e uma recompensa.
+A guest cannot sign in again. The online progress is lost. | Un invité ne peut pas se reconnecter. La progression en ligne est perdue. | Um convidado não pode voltar a entrar. O progresso online perde-se.
+A match counts for the team ranking when both sides are registered teams that field only their own members. | Une partie compte pour le classement si les deux camps sont des équipes inscrites qui n'alignent que leurs membres. | Uma partida conta para a classificação quando os dois lados são equipas registadas só com os seus membros.
+A number of rounds | Un nombre de manches | Um número de rondas
+A score | Un score | Uma pontuação
+A team can have up to # people | Une équipe compte au plus # personnes | Uma equipa pode ter até # pessoas
+Abusive chat | Messages abusifs | Mensagens abusivas
+Accept | Accepter | Aceitar
+Account | Compte | Conta
+Achievement: {name} | Succès : {name} | Conquista: {name}
+Achievements | Succès | Conquistas
+Add | Ajouter | Adicionar
+Add a friend | Ajouter un ami | Adicionar um amigo
+Add computer | Ajouter un ordinateur | Adicionar computador
+Add friend | Ajouter en ami | Adicionar amigo
+Add one | En ajouter un | Adicionar um
+Added | Ajouté | Adicionado
+Address | Adresse | Endereço
+After each round the rival side holding the most points loses a life. Last side standing wins. | Après chaque manche, le camp adverse qui tient le plus de points perd une vie. Le dernier camp debout gagne. | Após cada ronda, o lado adversário com mais pontos na mão perde uma vida. Ganha o último a resistir.
+Against the computer, offline. | Contre l'ordinateur, hors ligne. | Contra o computador, sem ligação.
+All | Tout | Tudo
+All hands move along | Toutes les mains tournent | Todas as mãos rodam
+All time | Depuis toujours | Desde sempre
+Allow chat | Autoriser la discussion | Permitir conversa
+Allow spectators | Autoriser les spectateurs | Permitir espectadores
+Animation | Animations | Animação
+Another device is already using that identity | Un autre appareil utilise déjà cette identité | Outro dispositivo já usa essa identidade
+Answer a draw card with another one. The total grows until somebody cannot add to it. | Réponds à une carte de pioche par une autre. Le total grandit jusqu'à ce que quelqu'un ne puisse plus suivre. | Responda a uma carta de compra com outra. O total cresce até alguém não conseguir juntar mais.
+Any | Toutes | Qualquer
+Arena | Arène | Arena
+At least # characters. There is no e-mail recovery, so keep it safe. | Au moins # caractères. Pas de récupération par e-mail : garde-le bien. | Pelo menos # caracteres. Não há recuperação por e-mail, por isso guarde-a bem.
+Automatic discovery does not work here | La détection automatique ne marche pas ici | A deteção automática não funciona aqui
+Back | Retour | Voltar
+Back to the bracket | Retour au tableau | Voltar ao quadro
+Basics | Bases | Básico
+Bear | Ours | Urso
+Best streak | Meilleure série | Melhor série
+Better together | Mieux ensemble | Melhor em equipa
+Blitz | Éclair | Relâmpago
+Block | Bloquer | Bloquear
+Blocked | Bloqué | Bloqueado
+Blue | Bleu | Azul
+Bluff! {name} pays for it | Bluff ! {name} paie | Bluff! {name} paga por isso
+Both devices must be on the same network. Guest Wi-Fi often keeps devices apart; a phone hotspot does not. | Les deux appareils doivent être sur le même réseau. Le Wi-Fi invité isole souvent les appareils ; un partage de connexion, non. | Os dois dispositivos têm de estar na mesma rede. O Wi-Fi de convidados costuma isolá-los; um hotspot de telemóvel não.
+Bracket | Tableau | Quadro
+Brackets online, on your network or alone. | En ligne, sur ton réseau ou en solo. | Online, na sua rede ou a solo.
+Bronze | Bronze | Bronze
+Browsers block local connections from secure pages. Use the installed app to join. | Les navigateurs bloquent les connexions locales depuis une page sécurisée. Utilise l'application installée. | Os navegadores bloqueiam ligações locais a partir de páginas seguras. Use a aplicação instalada.
+Browsers cannot search a network. Use the code or address of the host. | Un navigateur ne peut pas explorer un réseau. Utilise le code ou l'adresse de l'hôte. | Um navegador não pode procurar na rede. Use o código ou o endereço do anfitrião.
+Built from ranked matches between people. Casual, computer and local games never count. | Établi à partir des parties classées entre personnes. Les autres parties ne comptent jamais. | Feito a partir de partidas classificadas entre pessoas. As outras nunca contam.
+Bye | Exempt | Isento
+Cancel | Annuler | Cancelar
+Cancel it | L'annuler | Cancelar
+Cancel the tournament | Annuler le tournoi | Cancelar o torneio
+Cancel this tournament? | Annuler ce tournoi ? | Cancelar este torneio?
+Cancelled | Annulé | Cancelado
+Captain | Capitaine | Capitão
+Card Strategist | Stratège | Estratega
+Card back | Dos des cartes | Verso das cartas
+Card backs and tables | Dos des cartes et tables | Versos e mesas
+Card shark | As des cartes | Craque das cartas
+Cards | Cartes | Cartas
+Cards for forgetting YEK! | Cartes pour un YEK! oublié | Cartas por esquecer o YEK!
+Cards played | Cartes jouées | Cartas jogadas
+Casual | Amical | Casual
+Casual table of four | Table amicale à quatre | Mesa casual de quatro
+Cat | Chat | Gato
+Catch # players who forgot to declare | Surprends # joueurs qui ont oublié d'annoncer | Apanhe # jogadores que se esqueceram de anunciar
+Catch a forgotten YEK!, or challenge | Signaler un YEK! oublié, ou contester | Apanhar um YEK! esquecido, ou contestar
+Catch! | Pris ! | Apanhado!
+Catches | Prises | Apanhados
+Challenge | Contester | Contestar
+Challenge complete | Défi réussi | Desafio concluído
+Challenger | Challenger | Desafiante
+Challenges | Défis | Desafios
+Champion | Champion | Campeão
+Championship | Championnat | Campeonato
+Change | Modifier | Alterar
+Chat | Discussion | Conversa
+Chat is switched off in this room | La discussion est désactivée dans ce salon | A conversa está desligada nesta sala
+Cheating | Triche | Batota
+Choose a colour | Choisis une couleur | Escolha uma cor
+Choose a colour, and the next player draws four. It is only fair if you hold no card of the current colour. The next player may challenge it: a bluffer draws the four cards, but a wrong challenge costs six. | Choisis une couleur, et le joueur suivant pioche quatre cartes. C'est régulier seulement si tu n'as aucune carte de la couleur en cours. Le joueur suivant peut contester : un bluffeur pioche les quatre cartes, mais une contestation à tort en coûte six. | Escolha uma cor, e o jogador seguinte compra quatro. Só é justo se não tiver cartas da cor atual. O seguinte pode contestar: quem fez bluff compra as quatro cartas, mas contestar sem razão custa seis.
+Choose a country from the list | Choisis un pays dans la liste | Escolha um país da lista
+Choose a member of the team | Choisis un membre de l'équipe | Escolha um membro da equipa
+Choose a name and a face. You can play straight away, without an account. | Choisis un nom et un visage. Tu peux jouer tout de suite, sans compte. | Escolha um nome e uma cara. Pode jogar já, sem conta.
+Choose a reason | Choisis un motif | Escolha um motivo
+Choose a start time within the next # days | Choisis un début dans les # prochains jours | Escolha um início nos próximos # dias
+Choose a team name to join or create | Choisis un nom d'équipe à rejoindre ou à créer | Escolha o nome da equipa a que se junta ou que cria
+Choose players, teams or tournaments | Choisis les joueurs, les équipes ou les tournois | Escolha jogadores, equipas ou torneios
+Choose red, blue, green or yellow | Choisir rouge, bleu, vert ou jaune | Escolher vermelho, azul, verde ou amarelo
+Claret | Bordeaux | Bordô
+Classic | Classique | Clássico
+Clean sheet | Sans faute | Sem mancha
+Clean wins | Victoires sans pénalité | Vitórias limpas
+Close | Fermer | Fechar
+Code | Code | Código
+Code or invitation only | Code ou invitation seulement | Só com código ou convite
+Colour Specialist | Spécialiste des couleurs | Especialista em cores
+Comeback | Remontée | Reviravolta
+Compete | Compétition | Competir
+Complete # challenges | Réussis # défis | Conclua # desafios
+Computer level | Niveau de l'ordinateur | Nível do computador
+Computer players see only what a person in their seat would see. | L'ordinateur ne voit que ce qu'une personne verrait à sa place. | O computador só vê o que uma pessoa veria no lugar dele.
+Computer, {level} | Ordinateur, {level} | Computador, {level}
+Connected | Connecté | Ligado
+Connecting… | Connexion… | A ligar…
+Connection lost | Connexion perdue | Ligação perdida
+Connection lost. Reconnecting… | Connexion perdue. Reconnexion… | Ligação perdida. A religar…
+Continue | Continuer | Continuar
+Controls | Commandes | Controlos
+Copied | Copié | Copiado
+Copying is not allowed here | La copie n'est pas autorisée ici | Não é permitido copiar aqui
+Country | Pays | País
+Country (optional, for regional rankings) | Pays (facultatif, pour les classements régionaux) | País (opcional, para as classificações regionais)
+Create | Créer | Criar
+Create account | Créer le compte | Criar conta
+Create an account | Créer un compte | Criar uma conta
+Create an account to add friends | Crée un compte pour ajouter des amis | Crie uma conta para adicionar amigos
+Create an account to keep this progress, play ranked and add friends. | Crée un compte pour garder ta progression, jouer en classé et ajouter des amis. | Crie uma conta para guardar o progresso, jogar partidas classificadas e adicionar amigos.
+Create an account to start a team | Crée un compte pour fonder une équipe | Crie uma conta para fundar uma equipa
+Create one | En créer un | Criar uma
+Create one and invite others, or fill it with computer players. | Crée-en un et invite du monde, ou complète avec des ordinateurs. | Crie um e convide outros, ou complete-o com computadores.
+Create team | Créer l'équipe | Criar equipa
+Crown | Couronne | Coroa
+Custom | Personnalisé | Personalizado
+Daily Challenge | Défi du jour | Desafio do dia
+Dark panels | Panneaux sombres | Painéis escuros
+Deal the cards | Distribuer les cartes | Dar as cartas
+Call YEK! # times | Annonce YEK! # fois | Anuncie YEK! # vezes
+Call YEK! # times. Counts across matches. | Annonce YEK! # fois. Compte d'une partie à l'autre. | Anuncie YEK! # vezes. Conta entre partidas.
+Decline | Refuser | Recusar
+Delete | Supprimer | Eliminar
+Delete account | Supprimer le compte | Eliminar conta
+Delete your account? | Supprimer ton compte ? | Eliminar a sua conta?
+Diamond | Diamant | Diamante
+Difficulty | Difficulté | Dificuldade
+Disband | Dissoudre | Dissolver
+Disband team | Dissoudre l'équipe | Dissolver equipa
+Disband {name}? | Dissoudre {name} ? | Dissolver {name}?
+Disconnect | Se déconnecter | Desligar
+Disconnect? | Se déconnecter ? | Desligar?
+Dismiss | Fermer | Dispensar
+Double elimination | Double élimination | Dupla eliminação
+Dragon | Dragon | Dragão
+Draw | Piocher | Comprar
+Draw Two | +2 | Compra 2
+Draw a card | Piocher une carte | Comprar uma carta
+Draw until playable | Piocher jusqu'à pouvoir jouer | Comprar até poder jogar
+Draw, or take the cards | Piocher, ou prendre les cartes | Comprar, ou ficar com as cartas
+Drawn | Piochées | Compradas
+Drawn cards wait a turn | Les cartes piochées attendent un tour | As cartas compradas esperam uma vez
+Eagle eye | Œil de lynx | Olho de águia
+Easy | Facile | Fácil
+Edit team | Modifier l'équipe | Editar equipa
+Elimination | Élimination | Eliminação
+Enter | Participer | Participar
+Enter with a team | Participer en équipe | Participar em equipa
+Entrants | Participants | Participantes
+Entrants at most | Participants au maximum | Máximo de participantes
+Erase | Effacer | Apagar
+Erase progress | Effacer la progression | Apagar progresso
+Erase the progress on this device? | Effacer la progression sur cet appareil ? | Apagar o progresso neste dispositivo?
+Erased | Effacé | Apagado
+Every colour has its own shape: triangle, circle, square and diamond. | Chaque couleur a sa forme : triangle, cercle, carré et losange. | Cada cor tem a sua forma: triângulo, círculo, quadrado e losango.
+Every goal is checked by the game itself, move by move. {n} of {m} complete. | Chaque objectif est vérifié par le jeu, coup par coup. {n} sur {m} réussis. | Cada objetivo é verificado pelo jogo, jogada a jogada. {n} de {m} concluídos.
+Every match stops and nobody wins. | Toutes les parties s'arrêtent et personne ne gagne. | Todas as partidas param e ninguém ganha.
+Every rule | Toutes les règles | Todas as regras
+Every seat is taken | Toutes les places sont prises | Todos os lugares estão ocupados
+Every team needs a full set of players. Add computer players to fill the gaps. | Chaque équipe doit être au complet. Ajoute des ordinateurs pour combler les places. | Cada equipa tem de estar completa. Adicione computadores para preencher as falhas.
+Everybody | Tout le monde | Todos
+Everybody at your tables is sent home. | Tous les joueurs de tes tables sont renvoyés. | Todos os jogadores das suas mesas são dispensados.
+Everybody connected to the same host can then enter the tournament. | Toutes les personnes connectées au même hôte peuvent alors participer. | Todos os que estiverem ligados ao mesmo anfitrião podem então participar.
+Everybody is ready | Tout le monde est prêt | Todos estão prontos
+Everybody joins the same Wi-Fi or hotspot. No internet, no account. Results count on your device only. | Tout le monde rejoint le même Wi-Fi ou point d'accès. Sans internet ni compte. Les résultats restent sur ton appareil. | Todos se ligam ao mesmo Wi-Fi ou hotspot. Sem internet, sem conta. Os resultados ficam só no seu dispositivo.
+Everyone | Tout le monde | Todos
+Everyone for themselves | Chacun pour soi | Cada um por si
+Everything you earned as a guest moves to the new account. | Tout ce que tu as gagné comme invité passe sur le nouveau compte. | Tudo o que ganhou como convidado passa para a nova conta.
+Expert | Expert | Perito
+Face | Visage | Cara
+Fastest win | Victoire la plus rapide | Vitória mais rápida
+Felt | Feutre | Feltro
+Fill | Compléter | Completar
+Fill all {n} | Remplir les {n} | Preencher os {n}
+Fill cards with their shape | Remplir les cartes de leur forme | Encher as cartas com a sua forma
+Final {n} | Finale {n} | Final {n}
+Find | Chercher | Procurar
+Find a match | Trouver une partie | Encontrar partida
+Find another match | Trouver une autre partie | Encontrar outra partida
+Finished | Terminé | Terminado
+First blood | Premier sang | Primeira vitória
+First to {n} points | Premier à {n} points | Primeiro a {n} pontos
+Fits on everything. You choose the colour that follows. | Se pose sur tout. Tu choisis la couleur suivante. | Serve em tudo. Escolhe a cor que se segue.
+Five cards and ten seconds a turn. | Cinq cartes et dix secondes par tour. | Cinco cartas e dez segundos por vez.
+Forgot YEK!: +{n} | YEK! oublié : +{n} | YEK! esquecido: +{n}
+Format | Format | Formato
+Four colours | Quatre couleurs | Quatro cores
+Four suits | Quatre enseignes | Quatro naipes
+Fox | Renard | Raposa
+Frame | Cadre | Moldura
+Friends | Amis | Amigos
+Frog | Grenouille | Rã
+Full | Complètes | Completa
+Game modes | Modes de jeu | Modos de jogo
+Game of {name} | Partie de {name} | Jogo de {name}
+Games appear here by themselves. If nothing shows up, some networks block this: use the code of the host. | Les parties apparaissent toutes seules. Si rien ne s'affiche, le réseau bloque peut-être la détection : utilise le code de l'hôte. | Os jogos aparecem aqui sozinhos. Se nada surgir, a rede pode bloquear isto: use o código do anfitrião.
+Games nearby | Parties à proximité | Jogos por perto
+Get rid of all your cards before anyone else does. | Débarrasse-toi de toutes tes cartes avant les autres. | Livre-se de todas as cartas antes dos outros.
+Gold | Or | Ouro
+Good game | Bien joué | Bom jogo
+Green | Vert | Verde
+Grr | Grr | Grr
+Guest | Invité | Convidado
+Ha ha | Ha ha | Ha ha
+Hand over | Transmettre | Passar
+Hand over the captaincy or disband the team first | Transmets d'abord le capitanat ou dissous l'équipe | Primeiro passe a capitania ou dissolva a equipa
+Hard | Difficile | Difícil
+Hello | Salut | Olá
+Help | Aide | Ajuda
+Hippo | Hippopotame | Hipopótamo
+History | Historique | Histórico
+Hmm | Hmm | Hmm
+Home | Accueil | Início
+Host | Hôte | Anfitrião
+Host a game | Héberger une partie | Alojar um jogo
+Host or join a local game first | Héberge ou rejoins d'abord une partie locale | Primeiro aloje ou entre num jogo local
+House party | Soirée maison | Festa em casa
+How to play | Comment jouer | Como jogar
+I am new | Je débute ici | Sou novo
+I am new to this game | Je découvre ce jeu | Não conheço este jogo
+I have an account | J'ai un compte | Já tenho conta
+If it fits, it may be played at once. | Si elle convient, elle peut être jouée tout de suite. | Se servir, pode ser jogada de imediato.
+If nothing fits, draw a card. If that one fits, you may play it at once. | Si rien ne va, pioche une carte. Si elle convient, tu peux la jouer aussitôt. | Se nada servir, compre uma carta. Se essa servir, pode jogá-la logo.
+If the host changes network, the code changes too. Read it again from the waiting room. | Si l'hôte change de réseau, le code change aussi. Relis-le dans la salle d'attente. | Se o anfitrião mudar de rede, o código também muda. Volte a lê-lo na sala de espera.
+In a game | En partie | Em jogo
+Invitation sent | Invitation envoyée | Convite enviado
+Invite | Inviter | Convidar
+Invite friends | Inviter des amis | Convidar amigos
+Invited | Invité | Convidado
+It does not connect? | La connexion échoue ? | Não consegue ligar?
+It has already finished | C'est déjà terminé | Já terminou
+It may be played at any time, but the next player can challenge it. | Elle peut être jouée à tout moment, mais le joueur suivant peut la contester. | Pode ser jogada em qualquer altura, mas o jogador seguinte pode contestá-la.
+It was fair. The challenge fails | C'était régulier. La contestation échoue | Foi justo. A contestação falha
+Join | Rejoindre | Entrar
+Join a team that needs players | Rejoindre une équipe incomplète | Entrar numa equipa que precisa de jogadores
+Join my YEK! Arena game on this network. Code {code}, address {address} | Rejoins ma partie YEK! Arena sur ce réseau. Code {code}, adresse {address} | Entre no meu jogo YEK! Arena nesta rede. Código {code}, endereço {address}
+Join my YEK! Arena room {code}: {link} | Rejoins mon salon YEK! Arena {code} : {link} | Entre na minha sala YEK! Arena {code}: {link}
+Join that side first | Rejoins d'abord ce camp | Primeiro junte-se a esse lado
+Join with a code or address | Rejoindre avec un code ou une adresse | Entrar com código ou endereço
+Join {name} on YEK! Arena with the code {code} | Rejoins {name} sur YEK! Arena avec le code {code} | Participe em {name} no YEK! Arena com o código {code}
+Jump in | Interception | Intromissão
+Jump in # times | Intercepte # fois | Intrometa-se # vezes
+Jump-In | Interception | Intromissão
+Just looking around? Guests can play casual matches and rooms, but not ranked ones. | Tu veux juste essayer ? Les invités jouent en amical et en salon, mais pas en classé. | Só a espreitar? Os convidados podem jogar partidas casuais e salas, mas não classificadas.
+Keep drawing until a card fits. | Continue de piocher jusqu'à ce qu'une carte convienne. | Continue a comprar até uma carta servir.
+Keep drawing until you can play. | Pioche jusqu'à pouvoir jouer. | Compre até poder jogar.
+Kind | Type | Tipo
+LAN code | Code réseau local | Código de rede local
+LAN code or address | Code réseau local ou adresse | Código de rede local ou endereço
+Lake | Lac | Lago
+Lakeshore | Rive du lac | Margem do lago
+Language | Langue | Idioma
+Larger text | Texte plus grand | Texto maior
+Laurel | Laurier | Louro
+Leave | Quitter | Sair
+Leave it empty to start by hand. | Laisse vide pour lancer à la main. | Deixe vazio para começar à mão.
+Leave team | Quitter l'équipe | Sair da equipa
+Leave this match? | Quitter cette partie ? | Sair desta partida?
+Leave your current game? | Quitter ta partie en cours ? | Sair do jogo atual?
+Leave your current room first | Quitte d'abord ton salon actuel | Primeiro saia da sala atual
+Leave {name}? | Quitter {name} ? | Sair de {name}?
+Leaving a ranked match counts as a loss. | Quitter une partie classée compte comme une défaite. | Sair de uma partida classificada conta como derrota.
+Leaving matches | Abandon de parties | Abandono de partidas
+Left | Abandon | Saiu
+Leg {n} of {m} | Relais {n} sur {m} | Etapa {n} de {m}
+Legs per member | Relais par membre | Etapas por membro
+Less | Moins | Menos
+Level {n} | Niveau {n} | Nível {n}
+Lie detector | Détecteur de mensonges | Detetor de mentiras
+Lion | Lion | Leão
+Listed in the lobby | Visible dans la liste | Visível na lista
+Live | En direct | Em direto
+Lives | Vies | Vidas
+Loading… | Chargement… | A carregar…
+Local network | Réseau local | Rede local
+Logo | Logo | Logótipo
+Looks | Apparence | Aparência
+Lost | Perdu | Perdeu
+Loud and clear | Haut et fort | Alto e bom som
+Main menu | Menu principal | Menu principal
+Make captain | Nommer capitaine | Tornar capitão
+Make {name} the captain? | Nommer {name} capitaine ? | Tornar {name} capitão?
+Marathon | Marathon | Maratona
+Match | Partie | Partida
+Match forfeited | Partie abandonnée | Partida abandonada
+Match history | Historique des parties | Histórico de partidas
+Match over | Partie terminée | Fim da partida
+Matches | Parties | Partidas
+Matchmaking needs the online server | La recherche de parties a besoin du serveur en ligne | A procura de partidas precisa do servidor online
+Matchmaking, open rooms and friends. | Parties rapides, salons ouverts et amis. | Partidas rápidas, salas abertas e amigos.
+Medium | Moyen | Médio
+Member since {date} | Membre depuis le {date} | Membro desde {date}
+Members | Membres | Membros
+Message | Message | Mensagem
+Midnight | Minuit | Meia-noite
+Month | Mois | Mês
+More | Plus | Mais
+Move along your hand | Parcourir ta main | Percorrer a sua mão
+Music | Musique | Música
+Must play if able | Obligation de jouer | Obrigatório jogar se puder
+Mute | Couper le son | Silenciar
+My team | Mon équipe | A minha equipa
+Name | Nom | Nome
+Name on this device | Nom sur cet appareil | Nome neste dispositivo
+New | Nouveau | Novo
+New team | Nouvelle équipe | Nova equipa
+New tournament | Nouveau tournoi | Novo torneio
+Next | Suivant | Seguinte
+Next round in {n} | Prochaine manche dans {n} | Próxima ronda em {n}
+Nice one | Joli | Boa
+No YEK! penalty | Pas de pénalité YEK! | Sem penalização de YEK!
+No bluffing with Wild Draw Four | Pas de bluff avec le +4 | Sem bluff com o Curinga +4
+No card fits. Draw one | Aucune carte ne va. Pioche | Nenhuma carta serve. Compre uma
+No friends yet | Pas encore d'amis | Ainda sem amigos
+No friends yet. Add them under Friends, or share the room code. | Pas encore d'amis. Ajoute-les dans Amis, ou partage le code du salon. | Ainda sem amigos. Adicione-os em Amigos, ou partilhe o código da sala.
+No games found yet | Aucune partie trouvée pour l'instant | Ainda não há jogos
+No limit | Sans limite | Sem limite
+No matches here yet | Aucune partie ici pour l'instant | Ainda não há partidas
+No messages yet. Say hello. | Aucun message. Dis bonjour. | Ainda sem mensagens. Diga olá.
+No online server is set up in this app. Add its address in Settings. | Aucun serveur en ligne n'est défini. Ajoute son adresse dans les Réglages. | Não há servidor online definido. Adicione o endereço nas Definições.
+No online server is set up. Add one in Settings. | Aucun serveur en ligne n'est défini. Ajoute-en un dans les Réglages. | Não há servidor online definido. Adicione um nas Definições.
+No open rooms right now | Aucun salon ouvert pour l'instant | Não há salas abertas agora
+No player with a name like that. | Aucun joueur avec un nom pareil. | Nenhum jogador com um nome assim.
+No player with that name | Aucun joueur de ce nom | Nenhum jogador com esse nome
+No ranked games | Aucune partie classée | Sem partidas classificadas
+No ranked team matches yet. | Aucune partie d'équipe classée. | Ainda sem partidas de equipa classificadas.
+No rating change: a match counts only between people, and at most five times a day against the same opponents. | Score inchangé : seules comptent les parties entre personnes, au plus cinq par jour contre les mêmes adversaires. | Pontuação igual: só contam partidas entre pessoas, no máximo cinco por dia contra os mesmos adversários.
+No room with that code | Aucun salon avec ce code | Nenhuma sala com esse código
+No round is in progress | Aucune manche en cours | Nenhuma ronda em curso
+No such address | Adresse inconnue | Endereço inexistente
+No such player | Joueur inconnu | Jogador inexistente
+No such queue | File inconnue | Fila inexistente
+No such team | Équipe inconnue | Equipa inexistente
+No such tournament | Tournoi inconnu | Torneio inexistente
+No tournaments right now | Aucun tournoi pour l'instant | Não há torneios agora
+No turn limit | Sans limite de temps | Sem limite de tempo
+Nobody has entered yet | Personne n'est encore inscrit | Ainda ninguém se inscreveu
+Nobody is on this list yet | Personne dans cette liste pour l'instant | Ainda ninguém nesta lista
+Not available in a browser | Indisponible dans un navigateur | Indisponível num navegador
+Not connected | Non connecté | Sem ligação
+Not ready | Pas prêt | Não pronto
+Not set | Non défini | Não definido
+Notched | Crantée | Dentada
+Nothing finished yet | Rien de terminé pour l'instant | Ainda nada terminado
+Now a green # is on top, and you have no green card. What fits? | Un # vert est maintenant au-dessus, et tu n'as pas de vert. Que peux-tu jouer ? | Agora está um # verde em cima, e não tem verdes. O que serve?
+Off | Non | Não
+Offensive name | Nom offensant | Nome ofensivo
+Offline | Hors ligne | Sem ligação
+Offline and local network matches | Parties hors ligne et en réseau local | Partidas sem ligação e em rede local
+Offline and local network results, XP and challenges are kept on this device only. | Les résultats, l'XP et les défis hors ligne et en réseau local restent sur cet appareil. | Os resultados, XP e desafios sem ligação e em rede local ficam só neste dispositivo.
+On a computer, let YEK! Arena through the firewall when the system asks, or open TCP port # to #. | Sur ordinateur, autorise YEK! Arena dans le pare-feu quand le système le demande, ou ouvre les ports TCP # à #. | No computador, autorize o YEK! Arena na firewall quando o sistema perguntar, ou abra as portas TCP # a #.
+On a local network you can play together without an account. | En réseau local, vous pouvez jouer ensemble sans compte. | Numa rede local podem jogar juntos sem conta.
+On a roll | Sur ta lancée | Em maré alta
+On an iPhone or Mac, allow local network access for YEK! Arena in the privacy settings. | Sur iPhone ou Mac, autorise l'accès au réseau local pour YEK! Arena dans les réglages de confidentialité. | No iPhone ou Mac, permita ao YEK! Arena o acesso à rede local nas definições de privacidade.
+On this device | Sur cet appareil | Neste dispositivo
+On turn | À son tour | É a sua vez
+On your turn, play one card that matches the top card by colour, number or symbol. | À ton tour, joue une carte de la même couleur, du même chiffre ou du même symbole que celle du dessus. | Na sua vez, jogue uma carta igual à de cima na cor, no número ou no símbolo.
+One member per team plays each leg. Points from every leg add up for the team. | Un membre par équipe joue chaque relais. Les points de tous les relais s'additionnent. | Um membro por equipa joga cada etapa. Os pontos de todas as etapas somam-se.
+One round | Une manche | Uma ronda
+Online | En ligne | Online
+Online now | En ligne | Online agora
+Online profile | Profil en ligne | Perfil online
+Online room | Salon en ligne | Sala online
+Online server | Serveur en ligne | Servidor online
+Only needed for a server of your own. Leave it empty for the standard one. | Utile seulement pour ton propre serveur. Laisse vide pour le serveur habituel. | Só é preciso para um servidor próprio. Deixe vazio para o habitual.
+Only online play needs this. Practice and local network games never do. | Seul le jeu en ligne en a besoin. L'entraînement et le réseau local, jamais. | Só o jogo online precisa disto. O treino e a rede local, nunca.
+Only players can use expressions | Seuls les joueurs peuvent envoyer des expressions | Só os jogadores podem usar expressões
+Only the captain can do that | Seul le capitaine peut le faire | Só o capitão pode fazer isso
+Only the host can do that | Seul l'hôte peut le faire | Só o anfitrião pode fazer isso
+Only the organiser can do that | Seul l'organisateur peut le faire | Só o organizador pode fazer isso
+Only while the app is in the background. | Seulement quand l'application est en arrière-plan. | Só quando a aplicação está em segundo plano.
+Only with the code | Seulement avec le code | Só com o código
+Oops | Oups | Ups
+Open | Ouvrir | Abrir
+Open a room | Ouvrir un salon | Abrir uma sala
+Open and under way | Ouverts et en cours | Abertos e em curso
+Open one and others can join it from here. | Ouvres-en un et d'autres pourront le rejoindre d'ici. | Abra uma e outros poderão entrar a partir daqui.
+Open seat | Place libre | Lugar livre
+Open the room | Ouvrir le salon | Abrir a sala
+Opens at level {n} | Dès le niveau {n} | Abre no nível {n}
+Optional | Facultatif | Opcional
+Other version | Autre version | Outra versão
+Owl | Hibou | Coruja
+Panda | Panda | Panda
+Paper cuts | Coups de papier | Cortes de papel
+Pass | Passer | Passar
+Pass after drawing | Passer après avoir pioché | Passar depois de comprar
+Password | Mot de passe | Palavra-passe
+Passwords need at least # characters | Le mot de passe doit avoir au moins # caractères | A palavra-passe precisa de pelo menos # caracteres
+Penguin | Manchot | Pinguim
+Perfect Round | Manche parfaite | Ronda perfeita
+Phones and computers on the same Wi-Fi or hotspot. | Téléphones et ordinateurs sur le même Wi-Fi ou point d'accès. | Telemóveis e computadores no mesmo Wi-Fi ou hotspot.
+Place | Rang | Lugar
+Place {n} | Rang {n} | {n}.º lugar
+Plain | Simple | Simples
+Platinum | Platine | Platina
+Play | Jouer | Jogar
+Play # cards | Joue # cartes | Jogue # cartas
+Play a card | Jouer une carte | Jogar uma carta
+Play a card or press a button | Jouer une carte ou appuyer sur un bouton | Jogar uma carta ou carregar num botão
+Play a card with one tap | Jouer une carte d'un seul toucher | Jogar uma carta com um toque
+Play a ranked match and you will be the first. | Joue une partie classée et tu seras le premier. | Jogue uma partida classificada e será o primeiro.
+Play again | Rejouer | Jogar de novo
+Play an identical card at any moment, even out of turn. | Joue une carte identique à tout moment, même hors de ton tour. | Jogue uma carta igual a qualquer momento, mesmo fora da sua vez.
+Play as a guest | Jouer en invité | Jogar como convidado
+Play as my team | Jouer sous mon équipe | Jogar pela minha equipa
+Play changes direction. With two players it works like a Skip. | Le sens du jeu change. À deux joueurs, elle fait passer un tour. | O sentido do jogo muda. Com dois jogadores funciona como Salta.
+Play online | Jouer en ligne | Jogar online
+Play runs anticlockwise | Le jeu tourne dans le sens inverse des aiguilles | O jogo corre no sentido contrário ao dos ponteiros
+Play runs clockwise | Le jeu tourne dans le sens des aiguilles | O jogo corre no sentido dos ponteiros
+Play the card you draw | Jouer la carte piochée | Jogar a carta comprada
+Play the card you drew? | Jouer la carte piochée ? | Jogar a carta que comprou?
+Play the chosen card | Jouer la carte choisie | Jogar a carta escolhida
+Play until | Jouer jusqu'à | Jogar até
+Play without a team name | Jouer sans nom d'équipe | Jogar sem nome de equipa
+Play your first round | Joue ta première manche | Jogue a sua primeira ronda
+Played | Jouées | Jogadas
+Player | Joueur | Jogador
+Player name | Nom du joueur | Nome do jogador
+Players | Joueurs | Jogadores
+Players cannot be removed from this kind of match | On ne peut pas exclure de joueurs dans ce type de partie | Não se pode remover jogadores neste tipo de partida
+Players per entrant | Joueurs par participant | Jogadores por participante
+Players per team | Joueurs par équipe | Jogadores por equipa
+Players, teams and tournaments. | Joueurs, équipes et tournois. | Jogadores, equipas e torneios.
+Playing | En cours | A jogar
+Points | Points | Pontos
+Practice | Entraînement | Treino
+Practice and local network games still work. | L'entraînement et le réseau local fonctionnent toujours. | O treino e a rede local continuam a funcionar.
+Practice and local network games work without an account. | L'entraînement et le réseau local marchent sans compte. | O treino e a rede local funcionam sem conta.
+Profile | Profil | Perfil
+Progress | Progression | Progresso
+Progress to the next level | Progression vers le niveau suivant | Progresso até ao próximo nível
+Quick Victory | Victoire rapide | Vitória rápida
+Quick hands | Mains agiles | Mãos rápidas
+Rabbit | Lapin | Coelho
+Rank | Rang | Posição
+Ranked | Classé | Classificada
+Ranked #v# | Classé #c# | Classificada #x#
+Ranked duel | Duel classé | Duelo classificado
+Ranked matches need an account. | Les parties classées demandent un compte. | As partidas classificadas precisam de conta.
+Ranked matches, open rooms and friends. | Parties classées, salons ouverts et amis. | Partidas classificadas, salas abertas e amigos.
+Ranked table of four | Table classée à quatre | Mesa classificada de quatro
+Ranked, against real teams | Classé, contre de vraies équipes | Classificada, contra equipas reais
+Rankings | Classements | Classificações
+Rating | Cote | Pontuação
+Rating gained | Cote gagnée | Pontuação ganha
+Rating {n} | Cote {n} | Pontuação {n}
+Rays | Rayons | Raios
+Ready | Prêt | Pronto
+Recent team matches | Parties récentes de l'équipe | Partidas recentes da equipa
+Record | Bilan | Registo
+Red | Rouge | Vermelho
+Red # on top. One of your last two cards always fits. | # rouge au-dessus. Une de tes deux dernières cartes va toujours. | # vermelho em cima. Uma das suas duas últimas cartas serve sempre.
+Reduced | Réduites | Reduzida
+Registered teams live online | Les équipes inscrites vivent en ligne | As equipas registadas vivem online
+Registration has closed | Les inscriptions sont closes | As inscrições fecharam
+Registration open | Inscriptions ouvertes | Inscrições abertas
+Regular | Habitué | Habitual
+Relay | Relais | Estafeta
+Remove friend | Retirer des amis | Remover amigo
+Remove {name} | Retirer {name} | Remover {name}
+Removed | Retiré | Removido
+Repeats the shape across the whole card. | Répète la forme sur toute la carte. | Repete a forma em toda a carta.
+Report | Signaler | Denunciar
+Request is too large | La requête est trop grande | O pedido é demasiado grande
+Request sent | Demande envoyée | Pedido enviado
+Resume hosting | Reprendre l'hébergement | Retomar o jogo
+Return | Revenir | Voltar
+Reverse | Inversion | Inverter
+Rewards change how things look and never how the cards fall. | Les récompenses changent l'apparence, jamais la distribution. | As recompensas mudam o aspeto, nunca a sorte das cartas.
+Right: a Wild fits on everything, and you choose the next colour. With one card left you would now call YEK! | Exact : un Joker va sur tout, et tu choisis la couleur suivante. Avec une seule carte, tu dirais maintenant YEK! | Certo: um Curinga serve em tudo, e escolhe a cor seguinte. Com uma carta, diria agora YEK!
+Right: it has the same colour. | Exact : c'est la même couleur. | Certo: tem a mesma cor.
+Right: the same number fits on any colour. | Exact : le même chiffre va sur n'importe quelle couleur. | Certo: o mesmo número serve em qualquer cor.
+Robot | Robot | Robô
+Room | Salon | Sala
+Room code | Code du salon | Código da sala
+Room name | Nom du salon | Nome da sala
+Room settings | Réglages du salon | Definições da sala
+Rooms | Salons | Salas
+Round over | Manche terminée | Fim da ronda
+Round robin | Toutes rondes | Todos contra todos
+Round {n} | Manche {n} | Ronda {n}
+Round {n} begins | La manche {n} commence | Começa a ronda {n}
+Round {n} of {m} | Manche {n} sur {m} | Ronda {n} de {m}
+Rounds | Manches | Rondas
+Rules | Règles | Regras
+Same Wi-Fi or hotspot. No internet needed. | Même Wi-Fi ou point d'accès. Sans internet. | Mesmo Wi-Fi ou hotspot. Sem internet.
+Same kind | Même type | Mesmo tipo
+Save | Enregistrer | Guardar
+Saved | Enregistré | Guardado
+Call YEK! | Dire YEK! | Dizer YEK!
+Search | Chercher | Procurar
+Search for a player by name to add them. | Cherche un joueur par son nom pour l'ajouter. | Procure um jogador pelo nome para o adicionar.
+Searching | Recherche | A procurar
+Seats | Places | Lugares
+Second chance {n} | Repêchage {n} | Segunda oportunidade {n}
+Seconds per turn | Secondes par tour | Segundos por vez
+Seeing and reading | Vue et lecture | Ver e ler
+Send | Envoyer | Enviar
+Send an expression | Envoyer une expression | Enviar uma expressão
+Sent | Envoyé | Enviado
+Set your country in your profile to see your region | Indique ton pays dans ton profil pour voir ta région | Indique o seu país no perfil para ver a sua região
+Settings | Réglages | Definições
+Seven-Zero | Sept-Zéro | Sete-Zero
+Share | Partager | Partilhar
+Show more | Afficher plus | Mostrar mais
+Sign in | Se connecter | Entrar
+Sign in first | Connecte-toi d'abord | Entre primeiro na conta
+Sign in or play as a guest | Se connecter ou jouer en invité | Entrar ou jogar como convidado
+Sign in to play online | Connecte-toi pour jouer en ligne | Entre para jogar online
+Sign in to see online tournaments | Connecte-toi pour voir les tournois en ligne | Entre para ver os torneios online
+Sign in to see the rankings | Connecte-toi pour voir les classements | Entre para ver as classificações
+Sign in to see your friends | Connecte-toi pour voir tes amis | Entre para ver os seus amigos
+Sign in to use your online profile | Connecte-toi pour utiliser ton profil en ligne | Entre para usar o seu perfil online
+Sign out | Se déconnecter | Sair da conta
+Sign out as a guest? | Déconnecter l'invité ? | Sair como convidado?
+Signed in as {name} | Connecté en tant que {name} | Ligado como {name}
+Silver | Argent | Prata
+Silverware | Argenterie | Prataria
+Single elimination | Élimination directe | Eliminação direta
+Skip | Passe ton tour | Salta
+Skip to the content | Aller au contenu | Ir para o conteúdo
+Skipped | Passé | Saltado
+Slate | Ardoise | Ardósia
+Solo | Solo | Solo
+Something went wrong | Une erreur est survenue | Algo correu mal
+Sort my hand by colour | Trier ma main par couleur | Ordenar a mão por cor
+Sound | Son | Som
+Sound effects | Effets sonores | Efeitos sonoros
+Sound on | Activer le son | Ligar o som
+Spectators cannot chat during a match | Les spectateurs ne peuvent pas discuter pendant une partie | Os espectadores não podem conversar durante uma partida
+Speed Run | Contre la montre | Contra o tempo
+Stack a card or take {n} | Empile une carte ou prends-en {n} | Junte uma carta ou fique com {n}
+Stack any draw card | Empiler toutes les cartes de pioche | Juntar qualquer carta de compra
+Stack matching draw cards | Empiler les cartes de pioche identiques | Juntar cartas de compra iguais
+Stacking | Empilement | Acumulação
+Stacking draw cards | Empilement des cartes de pioche | Acumular cartas de compra
+Stacking, Seven-Zero and Jump-In all on. | Empilement, Sept-Zéro et Interception activés. | Acumulação, Sete-Zero e Intromissão ligados.
+Standings | Classement | Classificação
+Star | Étoile | Estrela
+Start | Commencer | Começar
+Start a battle | Lancer un duel d'équipes | Começar uma batalha
+Start a new team | Fonder une équipe | Criar uma equipa nova
+Start playing | Commencer à jouer | Começar a jogar
+Start the address with https:// | L'adresse doit commencer par https:// | O endereço deve começar por https://
+Start time | Heure de début | Hora de início
+Starting cards | Cartes de départ | Cartas iniciais
+Starting in {n} | Début dans {n} | Começa em {n}
+Starts {when} | Début : {when} | Começa: {when}
+Stay here if you want another match. The host starts it. | Reste ici si tu veux rejouer. L'hôte lance la partie. | Fique aqui se quiser outra partida. O anfitrião é que a começa.
+Stop | Arrêter | Parar
+Stop hosting | Arrêter d'héberger | Deixar de alojar
+Stop hosting? | Arrêter d'héberger ? | Deixar de alojar?
+Streak | Série | Série
+Survival | Survie | Sobrevivência
+Survivor | Survivant | Sobrevivente
+Swap hands with | Échanger ta main avec | Trocar a mão com
+Swipe up | Glisser vers le haut | Deslizar para cima
+Table | Table | Mesa
+Tag | Sigle | Sigla
+Tags are # to # letters or digits | Le sigle compte # à # lettres ou chiffres | A sigla tem # a # letras ou algarismos
+Take a seat | Prends place | Sente-se
+Take your seat | Prendre place | Ocupar o lugar
+Take {n} | Prendre {n} | Ficar com {n}
+Tap / click | Toucher / cliquer | Tocar / clicar
+Target score | Score à atteindre | Pontuação a atingir
+Team | Équipe | Equipa
+Team battles | Duels d'équipes | Batalhas de equipas
+Team name | Nom de l'équipe | Nome da equipa
+Team names need at least # characters | Le nom d'équipe doit avoir au moins # caractères | O nome da equipa precisa de pelo menos # caracteres
+Team practice | Entraînement en équipe | Treino em equipa
+Team scores | Scores des équipes | Pontuação das equipas
+Team size | Taille des équipes | Tamanho das equipas
+Team wins | Victoires en équipe | Vitórias em equipa
+Team {n} | Équipe {n} | Equipa {n}
+Teammates sit apart and take turns with their rivals. Going out wins the round for the whole team. | Les coéquipiers sont séparés et jouent en alternance avec leurs rivaux. Finir sa main fait gagner la manche à toute l'équipe. | Os colegas sentam-se separados e alternam com os rivais. Acabar as cartas ganha a ronda para toda a equipa.
+Teams | Équipes | Equipas
+Teams of {n} | Équipes de {n} | Equipas de {n}
+Tell me when it is my turn | Me prévenir quand c'est mon tour | Avisar-me quando for a minha vez
+Thank you. The report was sent. | Merci. Le signalement est envoyé. | Obrigado. A denúncia foi enviada.
+That challenge is no longer available | Ce défi n'est plus disponible | Esse desafio já não está disponível
+That did not work | Cela n'a pas marché | Isso não funcionou
+That invitation is no longer there | Cette invitation n'existe plus | Esse convite já não existe
+That is not a LAN code or an address like #.#.#.#:# | Ce n'est ni un code réseau local ni une adresse comme #.#.#.#:# | Isso não é um código de rede local nem um endereço como #.#.#.#:#
+That is you | C'est toi | É você
+That match is private | Cette partie est privée | Essa partida é privada
+That one does not fit. Look at the colour and the number. | Celle-là ne va pas. Regarde la couleur et le chiffre. | Essa não serve. Veja a cor e o número.
+That player is not here | Ce joueur n'est pas ici | Esse jogador não está aqui
+That player is offline | Ce joueur est hors ligne | Esse jogador está sem ligação
+That request is no longer there | Cette demande n'existe plus | Esse pedido já não existe
+That room is full | Ce salon est complet | Essa sala está cheia
+That seat is not a computer player | Cette place n'est pas tenue par un ordinateur | Esse lugar não é de um computador
+That team is already playing on another side | Cette équipe joue déjà dans un autre camp | Essa equipa já joga noutro lado
+That team is complete | Cette équipe est au complet | Essa equipa está completa
+That team is full | Cette équipe est complète | Essa equipa está cheia
+That team name is taken | Ce nom d'équipe est pris | Esse nome de equipa já existe
+That tournament does not exist | Ce tournoi n'existe pas | Esse torneio não existe
+That username and password do not match | Nom ou mot de passe incorrect | Nome ou palavra-passe incorretos
+That username is taken | Ce nom est déjà pris | Esse nome já está ocupado
+The captain can invite you again. | Le capitaine pourra t'inviter de nouveau. | O capitão pode voltar a convidá-lo.
+The connection was closed | La connexion a été fermée | A ligação foi fechada
+The discard pile is shuffled back in | La défausse est remélangée | O monte de descarte volta a ser baralhado
+The game has already started | La partie a déjà commencé | O jogo já começou
+The host has closed | L'hôte a fermé la partie | O anfitrião fechou o jogo
+The host removed you from this room | L'hôte t'a retiré de ce salon | O anfitrião removeu-o desta sala
+The host sees both in the waiting room. They work even when automatic discovery is blocked. | L'hôte voit les deux dans la salle d'attente. Ils marchent même si la détection automatique est bloquée. | O anfitrião vê ambos na sala de espera. Funcionam mesmo quando a deteção automática está bloqueada.
+The host switched chat off. | L'hôte a désactivé la discussion. | O anfitrião desligou a conversa.
+The idea | Le principe | A ideia
+The longer you wait, the wider the search. Only real players are matched here. | Plus tu attends, plus la recherche s'élargit. Seuls de vrais joueurs sont proposés ici. | Quanto mais espera, mais larga é a procura. Aqui só há jogadores reais.
+The match is still going | La partie est encore en cours | A partida ainda decorre
+The next player draws two cards and misses a turn. | Le joueur suivant pioche deux cartes et passe son tour. | O jogador seguinte compra duas cartas e perde a vez.
+The next player misses a turn. | Le joueur suivant passe son tour. | O jogador seguinte perde a vez.
+The online server cannot be reached | Le serveur en ligne est injoignable | Não é possível contactar o servidor online
+The online server cannot be reached right now | Le serveur en ligne est injoignable pour l'instant | Não é possível contactar o servidor online neste momento
+The organiser starts it when everybody is in. | L'organisateur le lance quand tout le monde est là. | O organizador começa quando todos estiverem inscritos.
+The request body must be a JSON object | Le corps de la requête doit être un objet JSON | O corpo do pedido tem de ser um objeto JSON
+The rules are the same everywhere. What changes is who sits at the table. | Les règles sont les mêmes partout. Seuls changent les joueurs autour de la table. | As regras são iguais em todo o lado. O que muda é quem se senta à mesa.
+The side that goes out scores every card left in rival hands. First to the target wins. | Le camp qui finit marque les cartes restantes des rivaux. Le premier à l'objectif gagne. | O lado que acaba soma as cartas que restam aos rivais. Ganha o primeiro a chegar ao objetivo.
+The standard rules, with Wild Draw Four challenges. | Les règles standard, avec contestation du +4. | As regras normais, com contestação do Curinga +4.
+The system refused it: {why}. Ask the host for the code instead. | Le système l'a refusée : {why}. Demande plutôt le code à l'hôte. | O sistema recusou: {why}. Peça antes o código ao anfitrião.
+The table changed before your move arrived | La table a changé avant l'arrivée de ton coup | A mesa mudou antes de a sua jogada chegar
+The team, its rating and its record are deleted. | L'équipe, sa cote et son bilan sont supprimés. | A equipa, a pontuação e o registo são eliminados.
+The top card is a green #. Which of your cards fits? | La carte du dessus est un # vert. Laquelle de tes cartes va ? | A carta de cima é um # verde. Qual das suas cartas serve?
+The tournament is full | Le tournoi est complet | O torneio está cheio
+There are more players here than that | Il y a déjà plus de joueurs que cela | Já há mais jogadores do que isso
+There is no room for more spectators | Plus de place pour d'autres spectateurs | Não há lugar para mais espectadores
+These settings are fixed | Ces réglages sont fixes | Estas definições são fixas
+They have a captain, a logo, a rating and a place in the rankings. | Elles ont un capitaine, un logo, une cote et une place au classement. | Têm um capitão, um logótipo, uma pontuação e um lugar na classificação.
+This cannot be undone. | C'est irréversible. | Isto não pode ser desfeito.
+This device | Cet appareil | Este dispositivo
+This device cannot host. Install the app to host a game. | Cet appareil ne peut pas héberger. Installe l'application pour héberger une partie. | Este dispositivo não pode alojar. Instale a aplicação para alojar um jogo.
+This device did not identify itself | Cet appareil ne s'est pas identifié | Este dispositivo não se identificou
+This device is not connected to a network. Join a Wi-Fi network or turn on a hotspot, then try again. | Cet appareil n'est relié à aucun réseau. Rejoins un Wi-Fi ou active un partage de connexion, puis réessaie. | Este dispositivo não está ligado a uma rede. Ligue-se a um Wi-Fi ou ative um hotspot e tente de novo.
+This device runs the game and the others connect to it. Keep the app open while you host. | Cet appareil fait tourner la partie et les autres s'y connectent. Garde l'application ouverte. | Este dispositivo corre o jogo e os outros ligam-se a ele. Mantenha a aplicação aberta.
+This game was made with a different version of the app. Update both devices. | Cette partie utilise une autre version de l'application. Mets les deux appareils à jour. | Este jogo usa outra versão da aplicação. Atualize os dois dispositivos.
+This host is full | Cet hôte est complet | Este anfitrião está cheio
+This match cannot be replayed | Cette partie ne peut pas être rejouée | Esta partida não pode ser repetida
+This network does not allow automatic discovery. Others can still join with the code or the address. | Ce réseau n'autorise pas la détection automatique. Les autres peuvent venir avec le code ou l'adresse. | Esta rede não permite a deteção automática. Os outros podem entrar com o código ou o endereço.
+This room does not use teams | Ce salon ne se joue pas en équipes | Esta sala não usa equipas
+This tournament was cancelled. | Ce tournoi a été annulé. | Este torneio foi cancelado.
+Today | Du jour | Hoje
+Today’s challenge is done. | Le défi du jour est réussi. | O desafio de hoje está feito.
+Too many attempts. Try again in a few minutes. | Trop de tentatives. Réessaie dans quelques minutes. | Demasiadas tentativas. Tente de novo dentro de minutos.
+Too many attempts. Try again later. | Trop de tentatives. Réessaie plus tard. | Demasiadas tentativas. Tente mais tarde.
+Too many requests | Trop de requêtes | Demasiados pedidos
+Topic | Sujet | Tema
+Tournament | Tournoi | Torneio
+Tournament code | Code du tournoi | Código do torneio
+Tournaments | Tournois | Torneios
+Tournaments won | Tournois gagnés | Torneios ganhos
+Try again | Réessayer | Tentar de novo
+Try it | Essaie | Experimente
+YEK! Arena website | Site de YEK! Arena | Site do YEK! Arena
+YEK! Master | Maître du YEK! | Mestre do YEK!
+Unblock | Débloquer | Desbloquear
+Under way | En cours | Em curso
+Untouchable | Intouchable | Intocável
+Up to nine computer players at four levels. | Jusqu'à neuf ordinateurs, sur quatre niveaux. | Até nove computadores, em quatro níveis.
+Usernames are # to # letters, digits or underscores | Le nom compte # à # lettres, chiffres ou tirets bas | O nome tem # a # letras, algarismos ou sublinhados
+Vibration | Vibration | Vibração
+View | Voir | Ver
+Volume | Volume | Volume
+Wait until everybody is ready | Attends que tout le monde soit prêt | Espere até todos estarem prontos
+Waiting and blocked | En attente et bloqués | Em espera e bloqueados
+Waiting for players, {n} s left | En attente des joueurs, {n} s | À espera de jogadores, faltam {n} s
+Waiting for the host | En attente de l'hôte | À espera do anfitrião
+Waiting for {name} | En attente de {name} | À espera de {name}
+Walkover | Forfait | Falta de comparência
+Walnut | Noyer | Nogueira
+Watch | Regarder | Assistir
+Waves | Vagues | Ondas
+Weave | Tressé | Trama
+Week | Semaine | Semana
+When | Quand | Quando
+When off, the first tap lifts a card and the second one plays it. Swiping up always plays. | Désactivé, le premier toucher lève la carte et le second la joue. Glisser vers le haut joue toujours. | Desligado, o primeiro toque levanta a carta e o segundo joga-a. Deslizar para cima joga sempre.
+When you play your second-last card, call YEK! If somebody notices that you forgot, you draw two. | En jouant ton avant-dernière carte, dis YEK! Si quelqu'un remarque ton oubli, tu en pioches deux. | Ao jogar a penúltima carta, diga YEK! Se alguém notar que se esqueceu, compra duas.
+Where | Où | Onde
+Who | Qui | Quem
+Who can enter | Qui peut participer | Quem pode participar
+Who can find it | Qui peut le trouver | Quem a pode encontrar
+Who can read this | Qui peut lire ceci | Quem pode ler isto
+Whoever goes out scores the cards left in the other hands: numbers count their value, action cards #, wild cards #. | Celui qui finit marque les cartes des autres : les chiffres valent leur valeur, les cartes action #, les jokers #. | Quem acaba soma as cartas dos outros: os números valem o seu valor, as de ação #, os curingas #.
+Wild | Joker | Curinga
+Wild Draw Four | Joker +4 | Curinga +4
+Wild Draw Four can be a bluff | Le Joker +4 peut être un bluff | O Curinga +4 pode ser bluff
+Win # match while playing at least # action cards in each. | Gagne # partie en jouant au moins # cartes action. | Ganhe # partida jogando pelo menos # cartas de ação.
+Win # matches | Gagne # parties | Ganhe # partidas
+Win # team matches | Gagne # parties en équipe | Ganhe # partidas em equipa
+Win # matches in a row. | Gagne # parties d'affilée. | Ganhe # partidas seguidas.
+Win # matches while playing at least # action cards in each. | Gagne # parties en jouant au moins # cartes action dans chacune. | Ganhe # partidas jogando pelo menos # cartas de ação em cada uma.
+Win # matches without taking a single penalty card. | Gagne # parties sans prendre une seule carte de pénalité. | Ganhe # partidas sem receber nenhuma carta de penalização.
+Win # matches in a row | Gagne # parties d'affilée | Ganhe # partidas seguidas
+Win # matches without a penalty card | Gagne # parties sans carte de pénalité | Ganhe # partidas sem cartas de penalização
+Win # Wild Draw Four challenges | Gagne # contestations de Joker +4 | Ganhe # contestações do Curinga +4
+Win a match in # turns or fewer of your own. | Gagne une partie en # tours ou moins. | Ganhe uma partida em # vezes ou menos.
+Win a match in under # seconds. | Gagne une partie en moins de # secondes. | Ganhe uma partida em menos de # segundos.
+Win a match in which you play at least # cards of one colour. | Gagne une partie en jouant au moins # cartes d'une même couleur. | Ganhe uma partida jogando pelo menos # cartas de uma só cor.
+Win a match without taking a single penalty card. | Gagne une partie sans prendre une seule carte de pénalité. | Ganhe uma partida sem receber nenhuma carta de penalização.
+Win a tournament | Gagne un tournoi | Ganhe um torneio
+Win after being dealt # more cards than everyone else. | Gagne en recevant # cartes de plus que les autres au départ. | Ganhe tendo recebido mais # cartas do que os outros.
+Win against # opponents at once. | Gagne contre # adversaires à la fois. | Ganhe contra # adversários ao mesmo tempo.
+Win and call YEK! yourself. | Gagne en annonçant toi-même YEK! | Ganhe e anuncie YEK! você mesmo.
+Win rate | Taux de victoire | Taxa de vitórias
+Win while drawing no more than # cards. | Gagne sans piocher plus de # cartes. | Ganhe sem comprar mais de # cartas.
+Win while playing at least # wild card. | Gagne en jouant au moins # joker. | Ganhe jogando pelo menos # curinga.
+Win while playing at least # green cards. | Gagne en jouant au moins # cartes vertes. | Ganhe jogando pelo menos # cartas verdes.
+Win while playing at least # wild cards. | Gagne en jouant au moins # jokers. | Ganhe jogando pelo menos # curingas.
+Win while playing at least # blue cards. | Gagne en jouant au moins # cartes bleues. | Ganhe jogando pelo menos # cartas azuis.
+Win while playing at least # yellow cards. | Gagne en jouant au moins # cartes jaunes. | Ganhe jogando pelo menos # cartas amarelas.
+Win while playing at least # red cards. | Gagne en jouant au moins # cartes rouges. | Ganhe jogando pelo menos # cartas vermelhas.
+Win without taking a penalty card. | Gagne sans prendre de carte de pénalité. | Ganhe sem receber cartas de penalização.
+Win your first match | Gagne ta première partie | Ganhe a sua primeira partida
+Winning Streak | Série de victoires | Série de vitórias
+With computer teammates | Avec des coéquipiers ordinateurs | Com colegas computador
+With people you know | Avec des gens que tu connais | Com pessoas que conhece
+Withdraw | Retirer | Retirar
+Withdraw the invitation | Retirer l'invitation | Retirar o convite
+Won | Gagné | Ganhou
+Won by {name} | Gagné par {name} | Ganho por {name}
+Works without internet. XP counts for the profile on this device. | Fonctionne sans internet. L'XP va au profil de cet appareil. | Funciona sem internet. O XP conta para o perfil deste dispositivo.
+World | Monde | Mundo
+Yellow | Jaune | Amarelo
+You | Toi | Você
+You already captain three teams | Tu es déjà capitaine de trois équipes | Já é capitão de três equipas
+You already have an account | Tu as déjà un compte | Já tem uma conta
+You already host several rooms | Tu héberges déjà plusieurs salons | Já aloja várias salas
+You already run three tournaments | Tu organises déjà trois tournois | Já organiza três torneios
+You are already registered | Tu es déjà inscrit | Já está inscrito
+You are not a member of that team | Tu n'es pas membre de cette équipe | Não é membro dessa equipa
+You are not at this table | Tu n'es pas à cette table | Não está nesta mesa
+You are not in a room | Tu n'es dans aucun salon | Não está em nenhuma sala
+You are not in a team yet. | Tu n'es dans aucune équipe pour l'instant. | Ainda não está em nenhuma equipa.
+You are not registered | Tu n'es pas inscrit | Não está inscrito
+You are playing without an account. | Tu joues sans compte. | Está a jogar sem conta.
+You are sending messages too quickly | Tu envoies des messages trop vite | Está a enviar mensagens depressa demais
+You are still in a match. Leaving it counts as a loss. | Tu es encore en partie. La quitter compte comme une défaite. | Ainda está numa partida. Sair conta como derrota.
+You are the host. Keep the app open: the game pauses if it closes. | Tu es l'hôte. Garde l'application ouverte : la partie s'arrête si elle se ferme. | É o anfitrião. Mantenha a aplicação aberta: o jogo pára se ela fechar.
+You are watching | Tu regardes | Está a assistir
+You can join again with the same code. | Tu peux revenir avec le même code. | Pode voltar a entrar com o mesmo código.
+You can jump in | Tu peux intercepter | Pode intrometer-se
+You can only invite friends | Tu ne peux inviter que des amis | Só pode convidar amigos
+You finished in place {n} | Tu termines au rang {n} | Terminou em {n}.º lugar
+You have a game waiting | Une partie t'attend | Tem um jogo à espera
+You have no match waiting | Aucune partie ne t'attend | Não tem nenhuma partida à espera
+You have not unlocked that avatar | Tu n'as pas débloqué ce visage | Ainda não desbloqueou essa cara
+You have not unlocked that decoration | Tu n'as pas débloqué cette décoration | Ainda não desbloqueou essa decoração
+You may not draw while you hold a card that fits. | Tu ne peux pas piocher si une de tes cartes convient. | Não pode comprar se tiver uma carta que sirva.
+You must take {n} | Tu dois en prendre {n} | Tem de ficar com {n}
+You need at least two complete entrants | Il faut au moins deux participants complets | São precisos pelo menos dois participantes completos
+You need at least two players | Il faut au moins deux joueurs | São precisos pelo menos dois jogadores
+You sit this one out | Tu passes cette manche | Fica de fora desta vez
+You stay in the team as a member. | Tu restes dans l'équipe comme membre. | Continua na equipa como membro.
+You win | Tu gagnes | Ganhou
+You win a round as soon as you or a teammate goes out. | Tu gagnes la manche dès que toi ou un coéquipier finit sa main. | Ganha a ronda assim que você ou um colega acabar as cartas.
+You win the round | Tu gagnes la manche | Ganhou a ronda
+Your account was deleted | Ton compte a été supprimé | A sua conta foi eliminada
+Your face | Ton visage | A sua cara
+Your friends | Tes amis | Os seus amigos
+Your hand | Ta main | A sua mão
+Your local game | Ta partie locale | O seu jogo local
+Your match is ready: {a} against {b} | Ta partie est prête : {a} contre {b} | A sua partida está pronta: {a} contra {b}
+Your move | À toi de jouer | É a sua jogada
+Your name | Ton nom | O seu nome
+Your profile, friends, rating and history are removed for good. | Ton profil, tes amis, ta cote et ton historique sont supprimés pour toujours. | O seu perfil, amigos, pontuação e histórico são removidos para sempre.
+Your team wins | Ton équipe gagne | A sua equipa ganha
+Your teammates enter by choosing the same name. | Tes coéquipiers s'inscrivent avec le même nom. | Os seus colegas inscrevem-se com o mesmo nome.
+Your teams | Tes équipes | As suas equipas
+Your turn | À ton tour | É a sua vez
+by {name} | par {name} | por {name}
+wants to be friends | veut devenir ton ami | quer ser seu amigo
+{a} of {b} won | {a} sur {b} gagnées | {a} de {b} ganhas
+{a} swaps hands with {b} | {a} échange sa main avec {b} | {a} troca de mão com {b}
+{a} won, {b} lost | {a} gagnées, {b} perdues | {a} ganhas, {b} perdidas
+{card} does not fit here | {card} ne va pas ici | {card} não serve aqui
+{card}, can be played | {card}, jouable | {card}, pode ser jogada
+{name} forgot to call YEK! | {name} a oublié de dire YEK! | {name} esqueceu-se de dizer YEK!
+{name} invited you to play | {name} t'invite à jouer | {name} convidou-o para jogar
+{name} invited you to {room} | {name} t'invite dans {room} | {name} convidou-o para {room}
+{name} invites you | {name} t'invite | {name} convida-o
+{name} loses a life | {name} perd une vie | {name} perde uma vida
+{name} played Wild Draw Four | {name} a joué un Joker +4 | {name} jogou um Curinga +4
+{name} to play | À {name} de jouer | Joga {name}
+{name} wants to be friends | {name} veut devenir ton ami | {name} quer ser seu amigo
+{name} wins the round | {name} gagne la manche | {name} ganha a ronda
+{name}: draws {n} | {name} : pioche {n} | {name}: compra {n}
+{name}: {card}, now {color} | {name} : {card}, maintenant {color} | {name}: {card}, agora {color}
+{name}: {n} of {m} | {name} : {n} sur {m} | {name}: {n} de {m}
+{n} card is due | {n} carte à prendre | {n} carta por comprar
+{n} cards | {n} cartes | {n} cartas
+{n} cards are due | {n} cartes à prendre | {n} cartas por comprar
+{n} computer opponent, {level} | {n} adversaire ordinateur, {level} | {n} adversário computador, {level}
+{n} computer opponents, {level} | {n} adversaires ordinateurs, {level} | {n} adversários computador, {level}
+{n} daily challenge done | {n} défi du jour réussi | {n} desafio diário feito
+{n} daily challenges done | {n} défis du jour réussis | {n} desafios diários feitos
+{n} in hand | {n} en main | {n} na mão
+{n} leg each | {n} relais chacun | {n} etapa cada
+{n} legs each | {n} relais chacun | {n} etapas cada
+{n} life | {n} vie | {n} vida
+{n} lives | {n} vies | {n} vidas
+{n} member | {n} membre | {n} membro
+{n} members | {n} membres | {n} membros
+{n} more needed | encore {n} | faltam {n}
+{n} ms | {n} ms | {n} ms
+{n} on this network | {n} sur ce réseau | {n} nesta rede
+{n} players | {n} joueurs | {n} jogadores
+{n} point from the cards left in hand | {n} point pour les cartes restées en main | {n} ponto das cartas que ficaram na mão
+{n} points from the cards left in hand | {n} points pour les cartes restées en main | {n} pontos das cartas que ficaram na mão
+{n} round in {time} | {n} manche en {time} | {n} ronda em {time}
+{n} rounds | {n} manches | {n} rondas
+{n} rounds in {time} | {n} manches en {time} | {n} rondas em {time}
+{n} s per turn | {n} s par tour | {n} s por vez
+{n} seat open | {n} place libre | {n} lugar livre
+{n} seats open | {n} places libres | {n} lugares livres
+{n} seconds left | {n} secondes restantes | Faltam {n} segundos
+{n} tournament | {n} tournoi | {n} torneio
+{n} tournaments | {n} tournois | {n} torneios
+{n} waiting | {n} en attente | {n} à espera
+The deck ran out, so the lightest hand wins the round. | La pioche est épuisée : la main la plus légère gagne la manche. | O baralho acabou, por isso a mão mais leve ganha a ronda.
+Empty deck | Pioche vide | Baralho vazio
+When every card is in somebody's hand and nobody can get rid of any, the lightest hand wins. | Quand toutes les cartes sont en main et que personne ne peut s'en défaire, la main la plus légère gagne. | Quando todas as cartas estão nas mãos e ninguém consegue livrar-se delas, a mão mais leve ganha.
+The host stopped responding | L'hôte ne répond plus | O anfitrião deixou de responder
+About | À propos | Acerca de
+An independent card game with its own artwork. It is not affiliated with the makers of any other card game. | Un jeu de cartes indépendant, avec ses propres illustrations. Il n’est lié à l’éditeur d’aucun autre jeu de cartes. | Um jogo de cartas independente, com ilustrações próprias. Não tem ligação aos criadores de nenhum outro jogo de cartas.
+Fast card battles for two to ten players. | Des batailles de cartes rapides, de deux à dix joueurs. | Batalhas de cartas rápidas, de dois a dez jogadores.
+Server unreachable | Serveur injoignable | Servidor inacessível
+The Next Move Is Yours. | Le prochain coup est à toi. | A próxima jogada é sua.
+Version {v} | Version {v} | Versão {v}

@@ -1,0 +1,59 @@
+{
+  "_help": [
+    "This is the only file you have to edit to make the website yours. Everything in it is optional:",
+    "an empty value is shown as \"not provided yet\" on the website instead of something that does not exist.",
+    "Edit, then build with:  npm run build:site   (see docs/WEBSITE.md).",
+    "",
+    "repository    owner/name on GitHub, for example  hanieyo1407/yek-arena . As soon as it is set, the",
+    "              Downloads and Releases pages read the real published releases and link to the source code.",
+    "              Until it is set, both pages say that nothing has been published yet and link to no file.",
+    "server        address of the online game server (https://…). Leave empty when this website is served by",
+    "              the game server itself, which is the default. Set it when the website is hosted on its own.",
+    "url           the public address of this website (https://…). Used for share previews, canonical links",
+    "              and the sitemap. Leave empty until the domain is known.",
+    "play          where the game is, with its closing slash. \"/play/\" when the game is built into this website.",
+    "stores        the Google Play and App Store pages, as soon as they exist. Empty = \"not available yet\".",
+    "owners        who owns and develops YEK! Arena. Shown in About, Privacy and Terms.",
+    "country       where the owners are based.",
+    "publisher     the name shown after the © sign in the footer. Empty = the owners' names.",
+    "contact       e-mail addresses players may write to. Empty = \"not provided yet\".",
+    "security      e-mail addresses for security reports. Empty = the contact addresses.",
+    "privacy       e-mail addresses for questions about personal data. Empty = the contact addresses.",
+    "operator      who runs the online game service (the server that keeps accounts, matches and rankings).",
+    "networkContact  how to reach that operator: e-mail addresses and telephone numbers.",
+    "notes         builds that exist but are not on a published GitHub release, one per line, written",
+    "              version:target:format for example  1.0.0:windows-x64:exe . Size and date are then shown as not given.",
+    "googlePlay / appStore  leave empty until the store page really exists. The website never links to a page that does not exist."
+  ],
+  "repository": "",
+  "server": "",
+  "url": "",
+  "play": "/play/",
+  "stores": { "googlePlay": "", "appStore": "" },
+  "owners": [
+    {
+      "name": "Yohane H. Maluwa",
+      "role": "Owner and developer",
+      "group": "Code1407",
+      "email": "ymaluwa@gmail.com",
+      "phone": "+265 994 912 406",
+      "github": "hanieyo1407"
+    },
+    {
+      "name": "Wendy C. Panchi",
+      "role": "Owner and developer",
+      "group": "",
+      "email": "panchiwendy088@gmail.com",
+      "phone": "+265 899 646 817",
+      "github": ""
+    }
+  ],
+  "country": "Malawi",
+  "publisher": "",
+  "contact": ["ymaluwa@gmail.com", "panchiwendy088@gmail.com"],
+  "security": ["ymaluwa@gmail.com", "panchiwendy088@gmail.com"],
+  "privacy": ["ymaluwa@gmail.com", "panchiwendy088@gmail.com"],
+  "operator": "Yohane H. Maluwa (Code1407) and Wendy C. Panchi, Malawi",
+  "networkContact": ["ymaluwa@gmail.com", "panchiwendy088@gmail.com", "+265 994 912 406", "+265 899 646 817"],
+  "notes": []
+}

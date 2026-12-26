@@ -1,0 +1,8 @@
+{
+  "appId": "com.yekarena.app",
+  "appName": "YEK! Arena",
+  "webDir": "../client/dist",
+  "backgroundColor": "#141416",
+  "android": { "adjustMarginsForEdgeToEdge": "auto" },
+  "ios": { "contentInset": "never" }
+}

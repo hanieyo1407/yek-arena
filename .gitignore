@@ -1,0 +1,17 @@
+node_modules
+dist
+target
+build
+.gradle
+.env
+*.local
+.data
+
+*.log
+apps/desktop/src-tauri/gen/schemas
+
+# Finished packages, copied here by hand
+/release/
+keystore.properties
+*.jks
+*.keystore

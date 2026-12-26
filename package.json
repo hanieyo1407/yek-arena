@@ -1,0 +1,42 @@
+{
+  "name": "yek-arena",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "workspaces": [
+    "packages/*",
+    "apps/client",
+    "apps/server",
+    "apps/lan-host",
+    "apps/mobile",
+    "apps/desktop",
+    "apps/site"
+  ],
+  "scripts": {
+    "dev:server": "npm run dev -w @yek/server",
+    "dev:client": "npm run dev -w @yek/client",
+    "build": "npm run build -w @yek/client && npm run build -w @yek/server && npm run build -w @yek/lan-host && npm run build -w @yek/site",
+    "start": "npm start -w @yek/server",
+    "lan": "npm start -w @yek/lan-host",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run",
+    "brand": "node scripts/brand.mjs",
+    "release": "tsx scripts/release/main.ts",
+    "test:e2e": "vitest run -c tests/e2e/vitest.config.ts",
+    "build:site": "npm run build -w @yek/site",
+    "dev:site": "npm run dev -w @yek/site",
+    "preview:site": "npm run preview -w @yek/site"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.8",
+    "@types/pg": "^8.23.1",
+    "@types/ws": "^8.18.2",
+    "axe-core": "^4.14.1",
+    "esbuild": "^0.28.2",
+    "playwright": "^1.66.1",
+    "tsx": "^4.23.16",
+    "typescript": "^7.1.2",
+    "vitest": "^4.1.12",
+    "ws": "^8.23.4"
+  }
+}

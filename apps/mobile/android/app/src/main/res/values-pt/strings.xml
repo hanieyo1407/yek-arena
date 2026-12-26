@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="channel_hosting">Jogo local alojado</string>
+    <string name="channel_turns">A tua vez</string>
+    <string name="hosting_title">Estás a alojar um jogo local</string>
+    <string name="hosting_text">Mantém a aplicação aberta. O jogo para se ela fechar.</string>
+</resources>

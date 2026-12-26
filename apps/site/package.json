@@ -1,0 +1,22 @@
+{
+  "name": "@yek/site",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "tsx build.ts --watch & tsx preview.ts",
+    "build": "tsx build.ts",
+    "preview": "tsx preview.ts"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "^4.11.1",
+    "sharp": "^0.35.6"
+  },
+  "dependencies": {
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "@fontsource-variable/archivo": "^5.3.1",
+    "@yek/engine": "1.0.0",
+    "@yek/net": "1.0.0"
+  }
+}
