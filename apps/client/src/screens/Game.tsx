@@ -175,8 +175,9 @@ function FlyingBack({ f, done }: { f: Flight; done: () => void }) {
 }
 
 function Hand({ cards, playable, live, w, lifted, onLift, onPick, onFlick, arrivals }: { cards: Card[]; playable: number[]; live: boolean; w: number; lifted: number | null; onLift: (id: number) => void; onPick: (c: Card) => void; onFlick: (c: Card) => void; arrivals: Map<number, { from: DOMRect | null; delay: number }> }) {
-  const [ref, { w: room }] = useSize<HTMLDivElement>(), box = useRef<HTMLDivElement>(null), n = cards.length, least = 27, fit = (edge: number) => (n > 1 ? (room - 2 * edge - w) / (n - 1) : 0);
+  const [ref, { w: room }] = useSize<HTMLDivElement>(), box = useRef<HTMLDivElement>(null), n = cards.length, least = room < 640 || matchMedia('(pointer: coarse)').matches ? 44 : 27, fit = (edge: number) => (n > 1 ? (room - 2 * edge - w) / (n - 1) : 0);
   // The outer cards of a fan lean outwards, so it needs more room at the sides. A hand too big for that lies straight and scrolls.
+  // Overlapping cards are tappable only on the strip the next card leaves uncovered, so on small screens and touch screens that strip is never narrower than 44px: a bigger hand scrolls instead.
   const lean = Math.min(2.2, 26 / n), wide = Math.max(14, w * 1.5 * Math.sin((lean * (n - 1) * Math.PI) / 360) + 2), fan = n <= 16 && (n < 2 || fit(wide) >= least), pad = fan ? wide : 14;
   const step = Math.max(Math.min(w * 0.84, fit(pad)), least), total = w + step * Math.max(0, n - 1), start = Math.max(pad, (room - total) / 2);
   // When every card that fits is out of sight, bring the first one into view.
@@ -184,7 +185,8 @@ function Hand({ cards, playable, live, w, lifted, onLift, onPick, onFlick, arriv
     const el = box.current?.parentElement, at = cards.flatMap((c, i) => (playable.includes(c.id) ? [start + i * step] : [])); if (!fits || !el || !at.length || at.some((x) => x >= el.scrollLeft && x + least <= el.scrollLeft + room)) return;
     el.scrollTo({ left: at[0]! - room / 2, behavior: settings.get().motion === 'full' ? 'smooth' : 'auto' });
   }, [fits, room]);
-  return <div ref={ref} className="no-bar relative min-w-0 flex-1 touch-pan-x overflow-x-auto overflow-y-hidden" style={{ height: w * 1.5 + 34 }} data-testid="hand" role="group" aria-label={t('Your hand')}>
+  // A hand that fits does not pan sideways at all, so a slightly diagonal tap (or a flick up) is never taken away as a scroll.
+  return <div ref={ref} className="no-bar relative min-w-0 flex-1 touch-pan-x overflow-x-auto overflow-y-hidden" style={{ height: w * 1.5 + 40, touchAction: room > 0 && total + 2 * pad <= room ? 'none' : undefined }} data-testid="hand" role="group" aria-label={t('Your hand')}>
     <div ref={box} className="relative h-full" style={{ width: Math.max(total + 2 * pad, 1) }}>{room > 0 && cards.map((c, i) => <HandCard key={c.id} card={c} w={w} x={start + i * step} tilt={fan ? (i - (n - 1) / 2) * lean : 0} ok={playable.includes(c.id)} live={live} up={lifted === c.id} lift={onLift} pick={onPick} flick={onFlick} arrive={arrivals} />)}</div></div>;
 }
 function HandCard({ card, w, x, tilt, ok, live, up, lift, pick, flick, arrive }: { card: Card; w: number; x: number; tilt: number; ok: boolean; live: boolean; up: boolean; lift: (id: number) => void; pick: (c: Card) => void; flick: (c: Card) => void; arrive: Map<number, { from: DOMRect | null; delay: number }> }) {
@@ -192,7 +194,7 @@ function HandCard({ card, w, x, tilt, ok, live, up, lift, pick, flick, arrive }:
   useLayoutEffect(() => { const a = arrive.get(card.id); if (a) { arrive.delete(card.id); flyIn(ref.current, a.from, a.delay); } }, [card.id]);
   // Without the one-tap setting the first touch lifts a card and the second one plays it. Keyboards always play directly.
   const click = (e: React.MouseEvent) => { if (flicked.current) { flicked.current = false; return; } if (!settings.get().oneTap && e.detail > 0 && ok && !up) { play('tap'); lift(card.id); } else pick(card); };
-  return <button ref={ref} type="button" data-card={card.id} data-playable={ok || undefined} aria-label={ok ? t('{card}, can be played', { card: cardLabel(card) }) : cardLabel(card)} onClick={click} className={`hand-card ${live && !ok ? 'brightness-[.72]' : ''}`} style={{ width: w, transform: `translate(${x}px, calc(${-base}px - var(--lift, 0px))) rotate(${tilt}deg)` }}
+  return <button ref={ref} type="button" data-card={card.id} data-playable={ok || undefined} data-lifted={up || undefined} aria-label={ok ? t('{card}, can be played', { card: cardLabel(card) }) : cardLabel(card)} onClick={click} className={`hand-card ${live && !ok ? 'brightness-[.72]' : ''}`} style={{ width: w, transform: `translate(${x}px, calc(${-base}px - var(--lift, 0px))) rotate(${tilt}deg)` }}
     onPointerDown={(e) => { start.current = [e.clientX, e.clientY]; flicked.current = false; }} onPointerUp={(e) => { const p = start.current; start.current = null; if (p && p[1] - e.clientY > 45 && Math.abs(p[0] - e.clientX) < 60) { flicked.current = true; flick(card); setTimeout(() => { flicked.current = false; }, 60); } }}><CardFace card={card} /></button>;
 }
 
