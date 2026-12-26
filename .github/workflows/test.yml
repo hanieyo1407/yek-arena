@@ -1,7 +1,7 @@
 name: Tests
 on:
   # Tags are tested by the release workflow, which calls this one.
-  push: { branches: ["**"] }
+  push: { branches: ["main"] }
   pull_request:
   workflow_call:
 permissions: { contents: read }
@@ -25,9 +25,10 @@ jobs:
       - run: rustc --edition 2021 --test apps/desktop/src-tauri/src/adopt.rs -o "$RUNNER_TEMP/adopt" && "$RUNNER_TEMP/adopt"
       # One test restarts the deployed server and expects its rooms back from Redis.
       - run: sudo apt-get update && sudo apt-get install -y redis-server
+      # The website is built as it is built for a release, and opened in a browser by tests/e2e/site.test.ts.
+      # It runs before npm test so apps/site/test has apps/client/dist ready on a clean checkout.
+      - run: npm run build -w @yek/client && npm run build -w @yek/site
       - run: npm test
         env: { JAVA_RELAY: "${{ runner.temp }}/relay-java" }
       - run: npx playwright install --with-deps chromium-headless-shell
-      # The website is built as it is built for a release, and opened in a browser by tests/e2e/site.test.ts.
-      - run: npm run build -w @yek/client && npm run build -w @yek/site
       - run: npm run test:e2e
