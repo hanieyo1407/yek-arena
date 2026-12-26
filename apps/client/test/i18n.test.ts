@@ -9,7 +9,9 @@ const SAME = new Set(['English', 'Français', 'Português', 'Notification']);
 describe('translations', () => {
   it('cover every text the app can show', () => { expect(texts().filter((s) => !known.has(key(s)) && !SAME.has(s))).toEqual([]); });
   it('keep the comma after a number once', async () => {
-    Object.assign(globalThis, { localStorage: { length: 0, key: () => null, getItem: () => null, setItem() {}, removeItem() {} }, navigator: { language: 'en' }, matchMedia: () => ({ matches: false }), document: { documentElement: { dataset: {} } } });
+    Object.assign(globalThis, { localStorage: { length: 0, key: () => null, getItem: () => null, setItem() {}, removeItem() {} }, matchMedia: () => ({ matches: false }), document: { documentElement: { dataset: {} } } });
+    // Node >= 21 exposes navigator as a configurable getter-only global, so assignment throws; define it instead.
+    Object.defineProperty(globalThis, 'navigator', { value: { language: 'en' }, configurable: true, writable: true });
     const { t } = await import('../src/lib/i18n.ts'), { settings } = await import('../src/lib/settings.ts'); settings.set({ language: 'fr' }); expect(t('2v2, 3v3, 4v4 or your own line-up.')).toBe('2c2, 3c3, 4c4 ou ta propre formule.');
   });
   it('are complete, unique and keep their placeholders', () => {
