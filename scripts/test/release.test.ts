@@ -5,7 +5,7 @@ import { join } from 'node:path';
 import { afterAll, describe, expect, it } from 'vitest';
 import { check, glibcOf, machinesOf, peSigned } from '../release/inspect.ts';
 import { changes, missing, notes, type Packed } from '../release/notes.ts';
-import { fileName, TARGETS, type Format, type TargetId } from '../release/targets.ts';
+import { fileName, ofFormat, TARGETS, type Format, type TargetId } from '../release/targets.ts';
 import { problems, setVersion } from '../release/version.ts';
 
 const root = join(import.meta.dirname, '../..'), read = (f: string) => readFileSync(join(root, f), 'utf8'), tmp = mkdtempSync(join(tmpdir(), 'yek-release-'));
@@ -25,6 +25,11 @@ describe('the names of the files', () => {
   });
   it('show when an Android package cannot be given to players', () => { expect(fileName('1.0.0', 'android', 'apk', 'debug')).toBe('YEK-Arena-1.0.0-Android-Universal-debug.apk'); expect(fileName('1.0.0', 'android', 'aab', 'none')).toBe('YEK-Arena-1.0.0-Android-Universal-unsigned.aab'); });
   it('refuse other versions and formats', () => { for (const v of ['1.0', 'v1.0.0', '1.0.0-beta', '1.0.0-99', '1.100.0']) expect(() => fileName(v, 'windows-x64', 'exe'), v).toThrow('not a version'); expect(() => fileName('1.0.0', 'windows-x64', 'dmg')).toThrow('has no .dmg'); });
+  it('ignore the linuxdeploy tools when finding the app image', () => {
+    const bundle = ['bundle/appimage/YEK! Arena_1.0.0_amd64.AppImage', 'bundle/appimage/linuxdeploy-x86_64.AppImage', 'bundle/appimage/linuxdeploy-plugin-appimage-x86_64.AppImage', 'bundle/deb/yek-arena_1.0.0_amd64.deb', 'linuxdeploy-x86_64.AppImage'];
+    expect(ofFormat(bundle, 'AppImage')).toEqual(['bundle/appimage/YEK! Arena_1.0.0_amd64.AppImage']);
+    expect(ofFormat(bundle, 'deb')).toEqual(['bundle/deb/yek-arena_1.0.0_amd64.deb']);
+  });
 });
 
 describe('the architecture of a program', () => {
@@ -69,5 +74,6 @@ describe('the workflow', () => {
   const flow = read('.github/workflows/release.yml');
   it('builds every target of the list, and only those', () => { const built = [...flow.matchAll(/{ target: ([a-z0-9-]+)/g)].map((m) => m[1]!); expect([...new Set([...built, ...(flow.includes('pack android ') ? ['android'] : [])])].sort()).toEqual(Object.keys(TARGETS).sort()); });
   it('starts for version tags and holds no secret itself', () => { expect(flow).toMatch(/tags: \[["']v\*["']\]/); expect(flow).not.toMatch(/(password|token|key)\s*[:=]\s*["']?[A-Za-z0-9+/]{16,}/i); for (const m of flow.matchAll(/secrets\.(\w+)/g)) if (m[1] !== 'GITHUB_TOKEN') expect(read('docs/RELEASE.md'), m[1]).toContain(`\`${m[1]}\``); });
+  it('installs the .msi per-machine into Program Files, and waits for the exe', () => { expect(flow).toContain('ALLUSERS=1'); expect(flow).toContain('INSTALLDIR='); expect(flow).toContain("$env:ProgramFiles"); expect(flow).toMatch(/while \(-not \(Test-Path \$exe\)/); });
   it('names files in the documents that this list knows', () => { const known = new Set(all.map(([id, f]) => fileName('1.0.0', id, f))); for (const d of ['README.md', 'docs/INSTALL.md', 'docs/PLATFORMS.md', 'docs/RELEASE.md']) { expect(existsSync(join(root, d)), d).toBe(true); for (const [f] of read(d).matchAll(/YEK-Arena-1\.0\.0-[\w-]+\.(?:exe|msi|AppImage|deb|rpm|dmg|apk|aab)/g)) expect([...known, 'YEK-Arena-1.0.0-Android-Universal-debug.apk'], `${d}: ${f}`).toContain(f); } });
 });

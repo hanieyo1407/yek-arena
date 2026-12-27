@@ -4,7 +4,7 @@ import { appendFileSync, copyFileSync, mkdirSync, readdirSync, readFileSync, sta
 import { basename, join, resolve } from 'node:path';
 import { check, inspect } from './inspect.ts';
 import { missing, notes, type Packed } from './notes.ts';
-import { fileName, isTrial, offered, target, type Format, type TargetId } from './targets.ts';
+import { fileName, isTrial, ofFormat, offered, target, type Format, type TargetId } from './targets.ts';
 import { problems, setVersion } from './version.ts';
 
 const root = join(import.meta.dirname, '../..'), [command, ...args] = process.argv.slice(2), version = () => (JSON.parse(readFileSync(join(root, 'package.json'), 'utf8')) as { version: string }).version;
@@ -24,7 +24,7 @@ const commands: Record<string, () => void> = {
     const [id, from, out = join(root, 'release')] = args as [TargetId, string, string?], t = target(id), v = version(), found = walk(resolve(from ?? '')), files: Packed[] = []; mkdirSync(out, { recursive: true });
     const formats = process.env.FORMATS ? t.formats.filter((f) => process.env.FORMATS!.split(',').includes(f)) : t.formats;
     for (const format of formats) {
-      const mine = found.filter((f) => formatOf(f) === format); if (mine.length !== 1) throw new Error(`Expected one .${format} in ${from}, found ${mine.length}${mine.length ? `: ${mine.map((m) => basename(m)).join(', ')}` : ''}`);
+      const mine = ofFormat(found, format); if (mine.length !== 1) throw new Error(`Expected one .${format} in ${from}, found ${mine.length}${mine.length ? `: ${mine.map((m) => basename(m)).join(', ')}` : ''}`);
       const facts = check(mine[0]!, format, t, v), file = fileName(v, id, format, facts.signature), path = join(out, file); copyFileSync(mine[0]!, path);
       files.push({ target: id, format, file, size: statSync(path).size, sha256: sha256(path), facts }); console.log(`${file}: ${facts.machines.join(' and ') || (facts.abis?.length ? facts.abis.join(', ') : 'no compiled code, runs on every processor')}, ${facts.signature === 'none' ? 'not signed' : facts.signature}${facts.glibc ? `, glibc ${facts.glibc}` : ''}`);
     }

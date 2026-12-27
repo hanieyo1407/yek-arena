@@ -31,6 +31,9 @@ export type Signature = 'none' | 'adhoc' | 'debug' | 'signed' | 'notarized';
 /** An Android package that carries no lasting key cannot be installed or could never be updated, so it is not offered. */
 export const offered = (format: Format, signature: Signature) => !(format === 'apk' || format === 'aab') || signature === 'signed';
 
+/** The files of one format among what a build left in its folder. Tauri's linuxdeploy tools also leave their own .AppImage files in the bundle folder; they are never the app's image. */
+export const ofFormat = (files: string[], format: Format) => files.filter((f) => f.slice(f.lastIndexOf('.') + 1) === format && !(format === 'AppImage' && f.split(/[\\/]/).pop()!.startsWith('linuxdeploy')));
+
 /** 1.2.3, or 1.2.3-4 for a trial version. The .msi format takes nothing but numbers, so names such as "beta" are not possible. */
 export const VERSION = /^(\d+)\.(\d{1,2})\.(\d{1,2})(?:-([1-9]\d?))?$/;
 export const isTrial = (version: string) => version.includes('-');
