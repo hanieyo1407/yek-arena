@@ -25,9 +25,9 @@
     "              version:target:format for example  1.0.0:windows-x64:exe . Size and date are then shown as not given.",
     "googlePlay / appStore  leave empty until the store page really exists. The website never links to a page that does not exist."
   ],
-  "repository": "",
+  "repository": "hanieyo1407/yek-arena",
   "server": "",
-  "url": "",
+  "url": "https://yek-arena.onrender.com",
   "play": "/play/",
   "stores": { "googlePlay": "", "appStore": "" },
   "owners": [

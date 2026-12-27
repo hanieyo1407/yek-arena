@@ -19,7 +19,15 @@ COPY apps/server apps/server
 COPY apps/site apps/site
 COPY scripts/release scripts/release
 COPY CHANGELOG.md README.md ./
-RUN npm run build -w @yek/client && npm run build -w @yek/server && npm run build -w @yek/site
+# Optional build-time overrides for the website (apps/site/build.ts lets SITE_* environment values win over
+# site.config.json): docker build --build-arg SITE_URL=https://example.com --build-arg SITE_REPOSITORY=owner/name .
+# Declared here, just before the build, so changing them does not bust the npm ci cache above. An unset or
+# empty argument is removed from the build environment below, so the defaults in site.config.json apply.
+ARG SITE_URL=""
+ARG SITE_REPOSITORY=""
+RUN if [ -z "$SITE_URL" ]; then unset SITE_URL; fi \
+ && if [ -z "$SITE_REPOSITORY" ]; then unset SITE_REPOSITORY; fi \
+ && npm run build -w @yek/client && npm run build -w @yek/server && npm run build -w @yek/site
 
 # The server is one bundled file, so the final image needs no node_modules.
 FROM node:22-slim
