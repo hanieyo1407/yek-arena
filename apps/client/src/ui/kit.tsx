@@ -69,7 +69,8 @@ export const confirm = (text: string, yes: string, detail?: string, tone: Tone =
 export function Overlays() {
   const { q } = useStore(asks), { list } = useStore(toasts), t = useT(), end = (ok: boolean) => { q?.done(ok); asks.set({ q: null }); };
   return <>{q && <Sheet title={q.text} onClose={() => end(false)} foot={<><Btn tone="line" className="flex-1" onClick={() => end(false)}>{t('Cancel')}</Btn><Btn tone={q.tone ?? 'danger'} className="flex-1" onClick={() => end(true)}>{q.yes}</Btn></>}><p>{q.detail ?? t('This cannot be undone.')}</p></Sheet>}
-    <div popover="manual" ref={(e) => { if (e && !e.matches(':popover-open')) e.showPopover?.(); }} aria-live="polite" className="pointer-events-none fixed inset-x-0 bottom-auto top-[max(.75rem,env(safe-area-inset-top))] m-0 mx-auto flex w-full max-w-md flex-col gap-2 overflow-visible bg-transparent px-4 text-white">
+    {/* A plain fixed live region, always mounted so screen readers announce toasts added to it. No popover API: older Android WebViews throw on the popover-open pseudo-class in matches(). */}
+    <div aria-live="polite" className="pointer-events-none fixed inset-x-0 bottom-auto top-[max(.75rem,env(safe-area-inset-top))] z-50 m-0 mx-auto flex w-full max-w-md flex-col gap-2 overflow-visible bg-transparent px-4 text-white">
       {list.map((x) => <div key={x.id} className={`rise pointer-events-auto flex items-center gap-3 rounded-md px-3 py-2.5 font-bold shadow-lg ${x.tone === 'bad' ? 'bg-alert text-white' : x.tone === 'good' ? 'bg-lime text-coal' : 'bg-white text-coal'}`}><span className="flex-1">{t(x.text)}</span>{x.action && <button type="button" className="min-h-9 rounded-md bg-coal px-3 text-white" onClick={() => { x.action!.run(); dismiss(x.id); }}>{x.action.label}</button>}<button type="button" aria-label={t('Dismiss')} className="grid size-8 place-items-center" onClick={() => dismiss(x.id)}><Icon name="close" size={16} /></button></div>)}
     </div></>;
 }

@@ -20,6 +20,9 @@ jobs:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
         with: { node-version: 22, cache: npm }
+      - name: Warn when no online server address is configured for the apps
+        if: vars.SERVER_URL == ''
+        run: echo "::warning::Repository variable SERVER_URL is not set, so VITE_SERVER_URL is empty and the apps built here will have no online server baked in. Players can still enter one in Settings."
       - run: npm ci
       - id: check
         run: npm run -s release -- check ${TAG:+"$TAG"}
@@ -141,9 +144,15 @@ jobs:
           Start-Process $setup -ArgumentList '/S' -Wait
           $folder = Join-Path $env:LOCALAPPDATA 'YEK! Arena'; Start-Game (Join-Path $folder 'yek-arena.exe')
           Start-Process (Join-Path $folder 'uninstall.exe') -ArgumentList '/S' -Wait
-          $r = Start-Process msiexec -ArgumentList '/i', "`"$msi`"", '/qn', '/norestart' -Wait -PassThru
+          # The .msi is per-machine (the WiX template's InstallScope, for everybody; see docs/INSTALL.md). Pin
+          # INSTALLDIR to Program Files so a per-user InstallDir left in the registry by the .exe above cannot
+          # redirect it there, and wait for the installed exe: msiexec's client can return before the service
+          # transaction that writes the files has finished.
+          $exe = Join-Path $env:ProgramFiles 'YEK! Arena\yek-arena.exe'
+          $r = Start-Process msiexec -ArgumentList '/i', "`"$msi`"", '/qn', '/norestart', 'ALLUSERS=1', "INSTALLDIR=`"$($env:ProgramFiles)\YEK! Arena`"" -Wait -PassThru
           if ($r.ExitCode) { throw "The .msi was refused with code $($r.ExitCode)" }
-          Start-Game (Join-Path $env:ProgramFiles 'YEK! Arena\yek-arena.exe')
+          $deadline = (Get-Date).AddSeconds(180); while (-not (Test-Path $exe) -and (Get-Date) -lt $deadline) { Start-Sleep 2 }
+          Start-Game $exe
 
   macos:
     name: ${{ matrix.target }}
