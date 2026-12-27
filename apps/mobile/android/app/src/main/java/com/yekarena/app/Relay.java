@@ -186,7 +186,10 @@ public final class Relay {
     if (!mdns.isEmpty()) return;
     for (String a : addresses()) {
       if (mdns.size() == 3) break;
-      try { mdns.add(JmDNS.create(InetAddress.getByName(a), "yek-" + a.replace('.', '-'))); } catch (Exception e) { /* that network refuses multicast */ }
+      // The name is the address itself: JmDNS 3.6.1's HostInfo then short-circuits on getHostAddress() and never
+      // calls getHostName(), whose PTR reverse lookup can block for seconds per interface (resolver timeout)
+      // and delay discovery by that much for every responder created.
+      try { mdns.add(JmDNS.create(InetAddress.getByName(a), a)); } catch (Exception e) { /* that network refuses multicast */ }
     }
     if (mdns.isEmpty()) throw new Exception("This network does not allow automatic discovery");
     if (browsing) for (JmDNS m : mdns) m.addServiceListener(SERVICE, new Finder());
@@ -246,7 +249,9 @@ public final class Relay {
   public void shutdown() { stopHost(); synchronized (this) { browsing = false; closeResponders(); } for (WebSocket ws : conns.values()) ws.close(); }
 
   private final class Finder implements ServiceListener {
-    @Override public void serviceAdded(ServiceEvent e) { e.getDNS().requestServiceInfo(e.getType(), e.getName(), true); }
+    // No requestServiceInfo here: it blocks JmDNS's single dispatch thread for up to its 6s timeout, delaying
+    // serviceResolved behind it. JmDNS's own collector already resolves added services and calls serviceResolved.
+    @Override public void serviceAdded(ServiceEvent e) { }
     @Override public void serviceRemoved(ServiceEvent e) { events.lost(e.getName()); }
     @Override public void serviceResolved(ServiceEvent e) {
       ServiceInfo s = e.getInfo(); Inet4Address[] at = s.getInet4Addresses();
