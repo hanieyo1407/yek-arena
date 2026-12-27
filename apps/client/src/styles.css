@@ -67,6 +67,10 @@
 .table-mark::after { content: ''; position: absolute; inset: 2px; background: var(--stage); clip-path: var(--edge); }
 .hand-card { position: absolute; bottom: 0; left: 0; transition: transform 0.22s cubic-bezier(0.2, 0.8, 0.3, 1), filter 0.2s; transform-origin: 50% 100%; }
 .hand-card:focus-visible { outline-offset: -1px; }
+/* Hover lifts a card for a mouse; a finger gets the same lift while it presses, and the lifted card keeps an outline, so the first of two taps is visible on touch screens too. */
+.hand-card[data-card]:active { --lift: 10px; z-index: 1; }
+.hand-card[data-lifted] { outline: 3px solid var(--hot); outline-offset: -1px; }
+@media (pointer: coarse) { .hand-card[data-playable] { --lift: 6px; } }
 @media (hover: hover) { .hand-card:hover { --lift: 16px; } }
 .flow-cw { animation: flow 1.1s linear infinite; } .flow-ccw { animation: flow 1.1s linear infinite reverse; }
 @keyframes flow { to { stroke-dashoffset: -16; } }
