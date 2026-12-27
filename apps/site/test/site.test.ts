@@ -72,10 +72,12 @@ describe('the words on the website', () => {
   it('show no emoji as an interface icon', () => {
     for (const f of sources) expect(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/u.test(text(f).replace(/×|→|←|·|—|–|…/g, '')), f).toBe(false);
   });
-  it('leave the repository as a marked place to fill in, not as a made-up address', () => {
+  it('name the configured repository, and the public address the game server serves the website from', () => {
     const c = JSON.parse(text('site.config.json')) as Record<string, unknown>;
-    expect(typeof c.repository).toBe('string');
-    expect(/^$|^https:\/\/github\.com\/[\w.-]+\/[\w.-]+$/.test(c.repository as string), String(c.repository)).toBe(true);
+    expect(c.repository).toBe('hanieyo1407/yek-arena');
+    expect(c.url).toBe('https://yek-arena.onrender.com');
+    // Empty server: the game server itself serves this website (see site.config.json).
+    expect(c.server).toBe('');
   });
   it('name the two owners of the game, as they were given, and nobody else', () => {
     const c = JSON.parse(text('site.config.json')) as { owners: { name: string; group: string; email: string; phone: string; github: string }[]; country: string; operator: string };

@@ -15,6 +15,10 @@ let browser: Browser, base = '', stop: () => Promise<void> = async () => {}, axe
 /** One page of the website in a fresh browser, with everything it complains about written down. */
 async function open(path: string, o: BrowserContextOptions = DESKTOP) {
   const ctx = await browser.newContext(o), page = await ctx.newPage(), errors: string[] = [];
+  // Hermetic: the configured repository (site.config.json) makes the downloads and releases pages ask
+  // api.github.com for releases in the browser. Answer that here with an empty list, so no test ever
+  // hits the live GitHub API and the "nothing published yet" state is the one under test.
+  await ctx.route('https://api.github.com/**', (route) => route.fulfill({ status: 200, contentType: 'application/json', body: '[]' }));
   page.on('pageerror', (e) => errors.push(e.message));
   page.on('console', (m) => { if (m.type() === 'error' && !/Failed to load resource|WebSocket connection/.test(m.text())) errors.push(m.text()); });
   page.on('response', (r) => { if (r.status() >= 400 && !r.url().includes('/api/')) errors.push(`${r.status()} ${r.url()}`); });
@@ -133,7 +137,10 @@ describe('the website, served by the server of the game', () => {
   it('says that nothing has been published yet, instead of offering a file that is not there', async () => {
     const { page, ctx, errors } = await open('/downloads/');
     expect(await page.locator('a[href$=".exe"], a[href$=".dmg"], a[href$=".apk"], a[href$=".deb"], a[href$=".rpm"], a[href$=".AppImage"]').count()).toBe(0);
-    expect((await page.locator('main').innerText())).toMatch(/No files are published yet|nothing has been published yet/i);
+    // The empty release list is answered locally in open() (never live api.github.com); the page then
+    // names the configured repository's releases address while offering no file from it.
+    await expect.poll(() => page.locator('main').innerText()).toMatch(/No files are published yet|nothing has been published yet/i);
+    expect(await page.locator('a[href="https://github.com/hanieyo1407/yek-arena/releases"]').count()).toBeGreaterThan(0);
     // Choosing another system changes what is described, and still offers no file.
     await page.getByRole('radio', { name: /Linux/ }).or(page.getByRole('button', { name: /^Linux/ })).first().click();
     expect(await page.locator('a[href$=".deb"]').count()).toBe(0);

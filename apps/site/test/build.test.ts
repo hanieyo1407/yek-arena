@@ -82,19 +82,28 @@ describe('the built website', () => {
       expect(links(s).filter((h) => /\.(exe|msi|dmg|apk|aab|deb|rpm|AppImage)(\?|$)/.test(h)), path).toEqual([]);
     }
     const d = html(out, 'downloads/index.html');
-    expect(d).toMatch(/No files are published yet|nothing has been published yet/i);
+    // With no published release the static page says so and offers no file link. The wording is the
+    // repository-configured branch (site.config.json): only a browser ever asks api.github.com for the
+    // releases, never this build or test.
+    expect(d).toMatch(/No files are published yet/);
+    expect(d).toContain('There is no published release yet.');
+    expect(d).not.toContain('has not been told which repository that is');
+    expect(d).toContain('https://github.com/hanieyo1407/yek-arena/releases');
+    expect(d).toContain('https://github.com/hanieyo1407/yek-arena/blob/HEAD/docs/INSTALL.md');
+    expect(d).toContain('Not available yet');
     for (const word of ['Windows', 'macOS', 'Linux', 'Android', 'iPhone and iPad', 'App Store']) expect(d).toContain(word);
     // Every platform and processor the release tools are set up for is named.
     for (const word of ['ARM64', 'x86_64', 'Apple silicon', 'AppImage', 'DEB', 'RPM']) expect(d).toContain(word);
   });
-  it('keeps the repository as a place to fill in, and names the owners', () => {
+  it('names the configured repository and the owners', () => {
     for (const file of ['about/index.html', 'privacy/index.html', 'terms/index.html']) {
       const s = html(out, file);
       expect(s, file).toContain('Yohane H. Maluwa'); expect(s, file).toContain('Wendy C. Panchi');
       expect(s, file).toContain('ymaluwa@gmail.com'); expect(s, file).toContain('panchiwendy088@gmail.com');
       expect(s, file).toContain('+265 994 912 406'); expect(s, file).toContain('+265 899 646 817'); expect(s, file).toContain('Malawi');
     }
-    expect(/github\.com\/[\w.-]+\/[\w.-]+/.test(html(out, 'about/index.html'))).toBe(false);
+    expect(html(out, 'about/index.html')).toContain('https://github.com/hanieyo1407/yek-arena');
+    expect(html(out, 'terms/index.html')).toContain('https://github.com/hanieyo1407/yek-arena');
     expect(html(out, 'privacy/index.html')).toContain('draft');
     expect(html(out, 'terms/index.html')).toContain('draft');
   });
@@ -107,13 +116,21 @@ describe('the built website', () => {
     }
     const config = /<script type="application\/json" id="yek-config">([\s\S]*?)<\/script>/.exec(html(out, 'index.html'))![1]!;
     expect(() => JSON.parse(config)).not.toThrow();
-    expect((JSON.parse(config) as { play: string }).play).toBe('/play/');
+    const parsed = JSON.parse(config) as { play: string; repository: string; url: string; server: string };
+    expect(parsed.play).toBe('/play/');
+    // The plain build carries the configured values themselves, not an override.
+    expect(parsed.repository).toBe('hanieyo1407/yek-arena');
+    expect(parsed.url).toBe('https://yek-arena.onrender.com');
+    expect(parsed.server).toBe('');
   });
   it('keeps search engines out of the game, and tells them where the pages are', () => {
     const robots = readFileSync(join(out, 'robots.txt'), 'utf8');
     expect(robots).toContain('Disallow: /play/'); expect(robots).toContain('User-agent: *');
-    expect(robots).not.toMatch(/^Sitemap:/m);
-    expect(existsSync(join(out, 'sitemap.xml'))).toBe(false);
+    // The configured public address (site.config.json url) is written into the sitemap pointer and the sitemap itself.
+    expect(robots).toContain('Sitemap: https://yek-arena.onrender.com/sitemap.xml');
+    expect(existsSync(join(out, 'sitemap.xml'))).toBe(true);
+    const map = readFileSync(join(out, 'sitemap.xml'), 'utf8');
+    for (const [path] of PAGES) expect(map, path).toContain(`<loc>https://yek-arena.onrender.com${path}</loc>`);
     const manifest = JSON.parse(readFileSync(join(out, 'site.webmanifest'), 'utf8')) as { icons: { src: string }[] };
     for (const i of manifest.icons) expect(existsSync(join(out, i.src.replace(/^\//, ''))), i.src).toBe(true);
   });
@@ -140,11 +157,12 @@ describe('the build', () => {
   it('refuses an address that is not a real one', () => {
     expect(() => build('bad', { SITE_URL: 'yekarena.example' })).toThrow();
   }, 60_000);
-  it('says plainly what is not filled in yet, instead of filling it in itself', () => {
+  it('uses the configured address, and never the example address of the override build', () => {
     const dir = join(root, '.data', 'site-test', 'plain');
     expect(existsSync(join(dir, 'index.html'))).toBe(true);
     writeFileSync(join(dir, 'keep.txt'), 'x');
     expect(readFileSync(join(dir, 'keep.txt'), 'utf8')).toBe('x');
+    expect(html(dir, 'index.html')).toContain('<link rel="canonical" href="https://yek-arena.onrender.com/"');
     expect(html(dir, 'index.html')).not.toMatch(/https:\/\/yekarena\.example/);
   });
 });
