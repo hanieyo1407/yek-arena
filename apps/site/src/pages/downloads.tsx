@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { loadReleases, releases, type State } from '../lib/api.ts';
 import { CONFIG, DOCS, RELEASES_URL } from '../lib/config.ts';
 import { Icon } from '../lib/icons.tsx';
@@ -87,11 +87,12 @@ function Bar({
     <div>
       <span className="sr-only" id={labelId}>Your operating system</span>
       <div className="os-grid" role="group" aria-labelledby={labelId}>
-        {[...systems, PLATFORMS.find((p) => p.id === 'ios')!].map((p) => (
+        {[...systems, PLATFORMS.find((p) => p.id === 'ios')!].map((p, i) => (
           <button
             key={p.id}
             type="button"
             className="os-card"
+            style={{ '--os-i': i } as CSSProperties}
             aria-pressed={os === ID[p.id]}
             data-testid={`os-${p.id}`}
             onClick={() => setOs(ID[p.id])}
@@ -163,11 +164,13 @@ function FileRow({ f }: { f: File }) {
         <span className="file-name">{f.file}</span>
         <span className="use">{FORMAT_USE[f.format]}{f.glibc ? ` Needs glibc ${f.glibc} or newer.` : ''}</span>
       </div>
-      <span className="size">{sizeText(f.size)}</span>
-      <a className="btn btn-white btn-small" href={f.url} rel="noopener" download data-testid="file-link">
-        <Icon name="download" size={18} />
-        Download
-      </a>
+      <div className="dl-file-actions">
+        <span className="size">{sizeText(f.size)}</span>
+        <a className="btn btn-white btn-small" href={f.url} rel="noopener" download data-testid="file-link">
+          <Icon name="download" size={18} />
+          Download
+        </a>
+      </div>
     </li>
   );
 }
@@ -291,11 +294,13 @@ function Panel({
                   <span className="file-name">{f.file}</span>
                   <span className="use">{FORMAT_NAME[f.format]} · {SEAL[f.signature] ?? SEAL.none}</span>
                 </div>
-                <span className="size">{sizeText(f.size)}</span>
-                <a className="btn btn-go btn-small" href={f.url} rel="noopener" download data-testid="file-link">
-                  <Icon name="download" size={18} />
-                  Download
-                </a>
+                <div className="dl-file-actions">
+                  <span className="size">{sizeText(f.size)}</span>
+                  <a className="btn btn-go btn-small" href={f.url} rel="noopener" download data-testid="file-link">
+                    <Icon name="download" size={18} />
+                    Download
+                  </a>
+                </div>
               </li>
             ))}
           </ul>
@@ -532,8 +537,15 @@ export function Downloads() {
                 </button>
                 {!showAll && <span className="small sub">Other platforms, or downloading for another device?</span>}
               </div>
-              <div id="other-platforms" className="other-panel stack" hidden={!showAll} data-testid="other-platforms">
-                <Bar os={os} arch={arch} setOs={pickOs} setArch={pickArch} view={viewOrNull} showArch={false} labelId="dl-other-os" />
+              <div
+                id="other-platforms"
+                className={`other-collapse ${showAll ? 'is-open' : ''}`}
+                aria-hidden={!showAll}
+                data-testid="other-platforms"
+              >
+                <div className="other-collapse-inner">
+                  <Bar os={os} arch={arch} setOs={pickOs} setArch={pickArch} view={viewOrNull} showArch={false} labelId="dl-other-os" />
+                </div>
               </div>
             </div>
           ) : (
@@ -560,10 +572,10 @@ export function Downloads() {
         </div>
       </section>
       {showMatrix && (
-        <section className="section deep" aria-labelledby="all-title" data-testid="matrix-section">
+        <section className={`section deep ${focused ? 'matrix-reveal' : ''}`} aria-labelledby="all-title" data-testid="matrix-section">
           <div className="wrap">
             <SectionHead eyebrow="Every system and processor" title={<>What is built, and what is not.</>} lead="The same list the release tools work from. A build is offered here only when its file is on a published release." id="all-title" />
-            <Rise className="table-wrap" tabIndex={0}>
+            <div className="table-wrap" tabIndex={0}>
               <table className="data" data-testid="matrix">
                 <thead><tr><th scope="col">System</th><th scope="col">Processor</th><th scope="col">Formats</th><th scope="col">State</th></tr></thead>
                 <tbody>
@@ -593,7 +605,7 @@ export function Downloads() {
                   </tr>
                 </tbody>
               </table>
-            </Rise>
+            </div>
             <p className="small sub" style={{ marginTop: '0.8rem' }}><b style={{ color: '#fff' }}>Why there is one Android file:</b> the app has no compiled code of its own, so files called arm64-v8a, armeabi-v7a and x86_64 would be three identical copies. One APK runs on all three. 32-bit Windows is not supported.</p>
             <p className="small sub" style={{ marginTop: '0.4rem' }}><b style={{ color: '#fff' }}>Why 32-bit systems are not listed:</b> Windows on ARM runs apps made for x64 itself. Android devices with only a 32-bit ARM processor cannot run the app; phones with 64-bit ARM run the same APK. iPhone and iPad use the App Store only.</p>
           </div>

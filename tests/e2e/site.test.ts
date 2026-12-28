@@ -201,14 +201,39 @@ describe('the website, served by the server of the game', () => {
     expect(await audit(page), 'android collapsed').toEqual([]);
     await toggle.click();
     expect(await toggle.getAttribute('aria-expanded')).toBe('true');
+    await expect.poll(() => page.getByTestId('other-platforms').evaluate((el) => getComputedStyle(el).opacity)).toBe('1');
     expect(await page.getByTestId('other-platforms').isVisible()).toBe(true);
     expect(await page.getByTestId('matrix-section').isVisible()).toBe(true);
+    expect(await page.getByTestId('matrix').evaluate((el) => getComputedStyle(el.closest('.table-wrap')!).opacity)).toBe('1');
     expect(await audit(page), 'android expanded').toEqual([]);
     await page.getByTestId('os-windows').click();
     await page.getByTestId('panel-windows').waitFor({ state: 'visible' });
     expect(await page.getByTestId('download-now').getAttribute('href')).toContain('Windows-');
     expect(errors).toEqual([]);
     await ctx.close();
+  }, 60_000);
+  it('fits cleanly at 320px with zero horizontal overflow and visible header controls', async () => {
+    const NARROW: BrowserContextOptions = { viewport: { width: 320, height: 640 }, hasTouch: true, isMobile: true };
+    for (const path of ['/', '/downloads/', '/releases/']) {
+      const ctx = await browser.newContext(NARROW);
+      await ctx.route('https://api.github.com/**', (route) => route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(mockRelease()) }));
+      const page = await ctx.newPage(), errors: string[] = [];
+      page.on('pageerror', (e) => errors.push(e.message));
+      await page.goto(base + path, { waitUntil: 'networkidle' });
+      expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), `${path} 320px overflow`).toBe(true);
+      const burgerBox = await page.getByRole('button', { name: /menu/i }).boundingBox();
+      expect(burgerBox && burgerBox.x + burgerBox.width <= 320, `${path} burger fits 320px`).toBe(true);
+      if (path === '/downloads/') {
+        const toggle = page.getByTestId('toggle-all-platforms');
+        if (await toggle.isVisible()) {
+          await toggle.click();
+          await expect.poll(() => page.getByTestId('other-platforms').isVisible()).toBe(true);
+          expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), '/downloads/ expanded 320px overflow').toBe(true);
+        }
+      }
+      expect(errors, path).toEqual([]);
+      await ctx.close();
+    }
   }, 60_000);
   it('prioritises Windows ARM64 via userAgentData.getHighEntropyValues and passes axe', async () => {
     const ctx = await browser.newContext({
