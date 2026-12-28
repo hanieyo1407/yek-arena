@@ -150,12 +150,12 @@ jobs:
           $deadline = (Get-Date).AddSeconds(60)
           while ((Test-Path (Join-Path $folder 'yek-arena.exe')) -and (Get-Date) -lt $deadline) { Start-Sleep 2 }
           if (Test-Path (Join-Path $folder 'yek-arena.exe')) { throw "The .exe uninstall did not remove $(Join-Path $folder 'yek-arena.exe')" }
-          # Belt and braces before the .msi: clear any InstallDir values its AppSearch could seed INSTALLDIR from
-          # (manufacturer is the bundle publisher, or the identifier's middle component when none is set).
-          $conf = Get-Content apps/desktop/src-tauri/tauri.conf.json -Raw | ConvertFrom-Json
-          $manufacturer = if ($conf.bundle.publisher) { $conf.bundle.publisher } else { ($conf.identifier -split '\.')[1] }
-          Remove-Item "HKCU:\Software\$manufacturer\$($conf.productName)" -Recurse -ErrorAction SilentlyContinue
-          Remove-Item "HKLM:\Software\$manufacturer\$($conf.productName)" -Recurse -ErrorAction SilentlyContinue
+          # Belt and braces before the .msi: clear any InstallDir values its AppSearch could seed INSTALLDIR from.
+          # No checkout in this job, so these are tauri.conf.json's manufacturer (publisher, else the identifier's
+          # middle component) and productName, written out directly.
+          $manufacturer = 'yekarena'; $product = 'YEK! Arena'
+          Remove-Item "HKCU:\Software\$manufacturer\$product" -Recurse -ErrorAction SilentlyContinue
+          Remove-Item "HKLM:\Software\$manufacturer\$product" -Recurse -ErrorAction SilentlyContinue
           # The .msi is per-machine (the WiX template's InstallScope="perMachine", INSTALLDIR under Program
           # Files; see docs/INSTALL.md). Pin INSTALLDIR to Program Files as well. msiexec's client can return
           # 0 before the (possibly elevated) transaction finishes or is refused, so wait for both the
