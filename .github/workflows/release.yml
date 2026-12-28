@@ -143,27 +143,45 @@ jobs:
           $setup = Get-Item out/*.exe; $msi = Get-Item out/*.msi
           Start-Process $setup -ArgumentList '/S' -Wait
           $folder = Join-Path $env:LOCALAPPDATA 'YEK! Arena'; Start-Game (Join-Path $folder 'yek-arena.exe')
-          Start-Process (Join-Path $folder 'uninstall.exe') -ArgumentList '/S' -Wait
+          # Wait for the real uninstaller: without _?=<inst dir> the NSIS stub forks to %TEMP% and exits at once.
+          # /DELETEAPPDATA makes it also delete its InstallDir registry value, which a plain silent uninstall
+          # deliberately leaves behind and the .msi's AppSearch would otherwise seed INSTALLDIR from.
+          Start-Process (Join-Path $folder 'uninstall.exe') -ArgumentList '/S', '/DELETEAPPDATA', "_?=$folder" -Wait
+          $deadline = (Get-Date).AddSeconds(60)
+          while ((Test-Path (Join-Path $folder 'yek-arena.exe')) -and (Get-Date) -lt $deadline) { Start-Sleep 2 }
+          if (Test-Path (Join-Path $folder 'yek-arena.exe')) { throw "The .exe uninstall did not remove $(Join-Path $folder 'yek-arena.exe')" }
+          # Belt and braces before the .msi: clear any InstallDir values its AppSearch could seed INSTALLDIR from
+          # (manufacturer is the bundle publisher, or the identifier's middle component when none is set).
+          $conf = Get-Content apps/desktop/src-tauri/tauri.conf.json -Raw | ConvertFrom-Json
+          $manufacturer = if ($conf.bundle.publisher) { $conf.bundle.publisher } else { ($conf.identifier -split '\.')[1] }
+          Remove-Item "HKCU:\Software\$manufacturer\$($conf.productName)" -Recurse -ErrorAction SilentlyContinue
+          Remove-Item "HKLM:\Software\$manufacturer\$($conf.productName)" -Recurse -ErrorAction SilentlyContinue
           # The .msi is per-machine (the WiX template's InstallScope="perMachine", INSTALLDIR under Program
-          # Files; see docs/INSTALL.md). Pin INSTALLDIR to Program Files so a per-user InstallDir left in the
-          # registry by the .exe above cannot redirect it there. msiexec's client can return 0 before the
-          # (possibly elevated) transaction finishes or is refused, so wait for both the installer processes
-          # and the exe, with a verbose log to say where it went if it never arrives.
+          # Files; see docs/INSTALL.md). Pin INSTALLDIR to Program Files as well. msiexec's client can return
+          # 0 before the (possibly elevated) transaction finishes or is refused, so wait for both the
+          # installer processes and the exe, with a verbose log to say where it went if it never arrives.
           $exe = Join-Path $env:ProgramFiles 'YEK! Arena\yek-arena.exe'
           $log = Join-Path $env:RUNNER_TEMP 'msi.log'
           $msiArgs = @('/i', "`"$msi`"", '/qn', '/norestart', 'ALLUSERS=1', "INSTALLDIR=`"$($env:ProgramFiles)\YEK! Arena`"", '/l*v', "`"$log`"")
           $elevated = ([Security.Principal.WindowsIdentity]::GetCurrent().Groups.Value -contains 'S-1-16-12288')
           Write-Host "Installing $msi elevated=$elevated with log $log"
+          $launched = Get-Date
           if ($elevated) { $r = Start-Process msiexec -ArgumentList $msiArgs -Wait -PassThru }
           else { try { $r = Start-Process msiexec -ArgumentList $msiArgs -Verb RunAs -Wait -PassThru } catch { Write-Host "Elevated msiexec launch failed ($($_.Exception.Message)); retrying unelevated"; $r = Start-Process msiexec -ArgumentList $msiArgs -Wait -PassThru } }
           if ($r.ExitCode) { throw "The .msi was refused with code $($r.ExitCode) (log: $log)" }
           $deadline = (Get-Date).AddSeconds(180)
-          while (((Get-Process msiexec -ErrorAction SilentlyContinue) -or -not (Test-Path $exe)) -and (Get-Date) -lt $deadline) { Start-Sleep 2 }
+          while ($true) {
+            $running = [bool](Get-Process msiexec -ErrorAction SilentlyContinue)
+            if ((Test-Path $exe) -and -not $running) { break }
+            if ((Get-Date) -ge $deadline) { break }
+            if (-not $running -and (Get-Date) -gt $launched.AddSeconds(15)) { break }
+            Start-Sleep 2
+          }
           if (-not (Test-Path $exe)) {
-            if (Test-Path $log) { Write-Host "--- INSTALLDIR / property lines from $log ---"; Select-String -Path $log -Pattern 'INSTALLDIR|WIXUI_INSTALLDIR|APPACTUAL|TARGETDIR|ALLUSERS|ProgramFilesFolder|Property\(S\)' | Select-Object -Last 80 | ForEach-Object { $_.Line } }
-            $found = @(Get-ChildItem @($env:ProgramFiles, $env:LOCALAPPDATA) -Recurse -Filter yek-arena.exe -ErrorAction SilentlyContinue | Select-Object -ExpandProperty FullName)
-            Write-Host "--- yek-arena.exe found under Program Files / LOCALAPPDATA: $($found -join '; ') ---"
-            $inProgramFiles = $found | Where-Object { $_.StartsWith($env:ProgramFiles) } | Select-Object -First 1
+            if (Test-Path $log) { Write-Host "--- INSTALLDIR / property lines from $log ---"; Select-String -Path $log -Pattern 'INSTALLDIR|WIXUI_INSTALLDIR|ALLUSERS|ProgramFiles|LocalAppData|value 3|error' | Select-Object -Last 80 | ForEach-Object { $_.Line } }
+            $found = @(Get-ChildItem @($env:ProgramFiles, $env:LOCALAPPDATA) -Recurse -Filter yek-arena.exe -ErrorAction SilentlyContinue | Select-Object FullName, LastWriteTime)
+            Write-Host "--- yek-arena.exe found under Program Files / LOCALAPPDATA ---"; $found | Format-Table | Out-String | Write-Host
+            $inProgramFiles = $found | Where-Object { $_.FullName.StartsWith($env:ProgramFiles) } | Select-Object -First 1 -ExpandProperty FullName
             if ($inProgramFiles) { $exe = $inProgramFiles } else { throw "The .msi did not install $exe per-machine (see log and search results above)" }
           }
           Start-Game $exe
