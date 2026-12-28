@@ -144,14 +144,28 @@ jobs:
           Start-Process $setup -ArgumentList '/S' -Wait
           $folder = Join-Path $env:LOCALAPPDATA 'YEK! Arena'; Start-Game (Join-Path $folder 'yek-arena.exe')
           Start-Process (Join-Path $folder 'uninstall.exe') -ArgumentList '/S' -Wait
-          # The .msi is per-machine (the WiX template's InstallScope, for everybody; see docs/INSTALL.md). Pin
-          # INSTALLDIR to Program Files so a per-user InstallDir left in the registry by the .exe above cannot
-          # redirect it there, and wait for the installed exe: msiexec's client can return before the service
-          # transaction that writes the files has finished.
+          # The .msi is per-machine (the WiX template's InstallScope="perMachine", INSTALLDIR under Program
+          # Files; see docs/INSTALL.md). Pin INSTALLDIR to Program Files so a per-user InstallDir left in the
+          # registry by the .exe above cannot redirect it there. msiexec's client can return 0 before the
+          # (possibly elevated) transaction finishes or is refused, so wait for both the installer processes
+          # and the exe, with a verbose log to say where it went if it never arrives.
           $exe = Join-Path $env:ProgramFiles 'YEK! Arena\yek-arena.exe'
-          $r = Start-Process msiexec -ArgumentList '/i', "`"$msi`"", '/qn', '/norestart', 'ALLUSERS=1', "INSTALLDIR=`"$($env:ProgramFiles)\YEK! Arena`"" -Wait -PassThru
-          if ($r.ExitCode) { throw "The .msi was refused with code $($r.ExitCode)" }
-          $deadline = (Get-Date).AddSeconds(180); while (-not (Test-Path $exe) -and (Get-Date) -lt $deadline) { Start-Sleep 2 }
+          $log = Join-Path $env:RUNNER_TEMP 'msi.log'
+          $msiArgs = @('/i', "`"$msi`"", '/qn', '/norestart', 'ALLUSERS=1', "INSTALLDIR=`"$($env:ProgramFiles)\YEK! Arena`"", '/l*v', "`"$log`"")
+          $elevated = ([Security.Principal.WindowsIdentity]::GetCurrent().Groups.Value -contains 'S-1-16-12288')
+          Write-Host "Installing $msi elevated=$elevated with log $log"
+          if ($elevated) { $r = Start-Process msiexec -ArgumentList $msiArgs -Wait -PassThru }
+          else { try { $r = Start-Process msiexec -ArgumentList $msiArgs -Verb RunAs -Wait -PassThru } catch { Write-Host "Elevated msiexec launch failed ($($_.Exception.Message)); retrying unelevated"; $r = Start-Process msiexec -ArgumentList $msiArgs -Wait -PassThru } }
+          if ($r.ExitCode) { throw "The .msi was refused with code $($r.ExitCode) (log: $log)" }
+          $deadline = (Get-Date).AddSeconds(180)
+          while (((Get-Process msiexec -ErrorAction SilentlyContinue) -or -not (Test-Path $exe)) -and (Get-Date) -lt $deadline) { Start-Sleep 2 }
+          if (-not (Test-Path $exe)) {
+            if (Test-Path $log) { Write-Host "--- INSTALLDIR / property lines from $log ---"; Select-String -Path $log -Pattern 'INSTALLDIR|WIXUI_INSTALLDIR|APPACTUAL|TARGETDIR|ALLUSERS|ProgramFilesFolder|Property\(S\)' | Select-Object -Last 80 | ForEach-Object { $_.Line } }
+            $found = @(Get-ChildItem @($env:ProgramFiles, $env:LOCALAPPDATA) -Recurse -Filter yek-arena.exe -ErrorAction SilentlyContinue | Select-Object -ExpandProperty FullName)
+            Write-Host "--- yek-arena.exe found under Program Files / LOCALAPPDATA: $($found -join '; ') ---"
+            $inProgramFiles = $found | Where-Object { $_.StartsWith($env:ProgramFiles) } | Select-Object -First 1
+            if ($inProgramFiles) { $exe = $inProgramFiles } else { throw "The .msi did not install $exe per-machine (see log and search results above)" }
+          }
           Start-Game $exe
 
   macos:
@@ -189,7 +203,19 @@ jobs:
             fi
           else echo "APPLE_SIGNING_IDENTITY=-" >> "$GITHUB_ENV"; fi
         env: { CERTIFICATE: "${{ secrets.APPLE_CERTIFICATE }}", PASSWORD: "${{ secrets.APPLE_CERTIFICATE_PASSWORD }}", IDENTITY: "${{ secrets.APPLE_SIGNING_IDENTITY }}", ISSUER: "${{ secrets.APPLE_API_ISSUER }}", KEY_ID: "${{ secrets.APPLE_API_KEY }}", P8: "${{ secrets.APPLE_API_KEY_P8 }}" }
-      - run: npm run build -w @yek/desktop -- --target ${{ matrix.rust }} --bundles app,dmg
+      # Spotlight indexing the freshly mounted DMG can hold it open past bundle_dmg.sh's own eject retries
+      # ("couldn't eject ... Resource busy"); turn indexing off, and retry the build if it happens anyway.
+      - name: Turn off Spotlight indexing so it cannot hold the DMG open
+        run: sudo mdutil -i off / || true
+      - name: Build (retrying the DMG if Spotlight holds it open)
+        run: |
+          for attempt in 1 2 3; do
+            if npm run build -w @yek/desktop -- --target ${{ matrix.rust }} --bundles app,dmg 2>&1 | tee build.log; then break; fi
+            if [ "$attempt" = 3 ] || ! grep -q "Resource busy" build.log; then exit 1; fi
+            echo "::warning::hdiutil could not eject the DMG (Resource busy) on attempt $attempt; detaching leftover images and retrying in 15 seconds..."
+            hdiutil info | awk '/^\/dev\/disk[0-9]+[[:space:]]/ {print $1}' | while read -r dev; do hdiutil detach -force "$dev" || true; done || true
+            sleep 15
+          done
       - name: Check what was built, and give it its names
         run: npm run -s release -- pack ${{ matrix.target }} apps/desktop/src-tauri/target/${{ matrix.rust }}/release/bundle out
       - name: Start the app from the disk image
