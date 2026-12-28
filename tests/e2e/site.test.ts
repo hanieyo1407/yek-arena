@@ -6,6 +6,28 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { chromium, type Browser, type BrowserContextOptions, type Page } from 'playwright';
 import EmbeddedPostgres from 'embedded-postgres';
 import { startServer } from '../../apps/server/src/server.ts';
+import { fileName, TARGETS, type Format, type TargetId } from '../../scripts/release/targets.ts';
+
+function mockRelease(version = '1.2.3') {
+  const repo = 'hanieyo1407/yek-arena';
+  const assets = (Object.keys(TARGETS) as TargetId[]).flatMap((id) =>
+    (TARGETS[id].formats as readonly Format[])
+      .filter((f) => f !== 'aab')
+      .map((format) => {
+        const name = fileName(version, id, format, 'signed');
+        return { name, size: 12_500_000, browser_download_url: `https://github.com/${repo}/releases/download/v${version}/${name}` };
+      }),
+  );
+  return [{
+    tag_name: `v${version}`,
+    name: `YEK! Arena ${version}`,
+    published_at: '2026-12-01T12:00:00Z',
+    prerelease: false,
+    html_url: `https://github.com/${repo}/releases/tag/v${version}`,
+    body: 'Test release.',
+    assets,
+  }];
+}
 
 const root = resolve(import.meta.dirname, '../..'), PORT = 54341, PHONE: BrowserContextOptions = { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true }, DESKTOP: BrowserContextOptions = { viewport: { width: 1366, height: 900 } };
 const PAGES = ['/', '/browser/', '/features/', '/downloads/', '/releases/', '/about/', '/privacy/', '/terms/'];
@@ -141,9 +163,117 @@ describe('the website, served by the server of the game', () => {
     // names the configured repository's releases address while offering no file from it.
     await expect.poll(() => page.locator('main').innerText()).toMatch(/No files are published yet|nothing has been published yet/i);
     expect(await page.locator('a[href="https://github.com/hanieyo1407/yek-arena/releases"]').count()).toBeGreaterThan(0);
-    // Choosing another system changes what is described, and still offers no file.
-    await page.getByRole('radio', { name: /Linux/ }).or(page.getByRole('button', { name: /^Linux/ })).first().click();
-    expect(await page.locator('a[href$=".deb"]').count()).toBe(0);
+    // Expand other platforms when OS was detected, switch to another OS, and verify still no file is offered.
+    const toggle = page.getByTestId('toggle-all-platforms');
+    if (await toggle.isVisible()) {
+      expect(await toggle.getAttribute('aria-expanded')).toBe('false');
+      await toggle.click();
+      expect(await toggle.getAttribute('aria-expanded')).toBe('true');
+    }
+    await page.getByTestId('os-android').click();
+    await page.getByTestId('panel-android').waitFor({ state: 'visible' });
+    expect(await page.locator('a[href$=".apk"], a[href$=".deb"]').count()).toBe(0);
+    expect(errors).toEqual([]);
+    await ctx.close();
+  }, 60_000);
+  it('filters /downloads/ to Android with a collapsed other-platforms toggle and passes axe', async () => {
+    const ctx = await browser.newContext({
+      ...PHONE,
+      userAgent: 'Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0.0.0 Mobile Safari/537.36',
+    });
+    await ctx.route('https://api.github.com/**', (route) => route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(mockRelease()) }));
+    const page = await ctx.newPage(), errors: string[] = [];
+    page.on('pageerror', (e) => errors.push(e.message));
+    await page.addInitScript(() => {
+      Object.defineProperty(navigator, 'platform', { value: 'Linux armv8l', configurable: true });
+      Object.defineProperty(navigator, 'userAgentData', {
+        value: { platform: 'Android', mobile: true, getHighEntropyValues: async () => ({ architecture: 'arm', bitness: '64' }) },
+        configurable: true,
+      });
+    });
+    await page.goto(base + '/downloads/', { waitUntil: 'networkidle' });
+    await page.getByTestId('panel-android').waitFor({ state: 'visible' });
+    expect(await page.getByTestId('download-now').getAttribute('href')).toContain('Android-Universal.apk');
+    const toggle = page.getByTestId('toggle-all-platforms');
+    expect(await toggle.getAttribute('aria-expanded')).toBe('false');
+    expect(await page.getByTestId('other-platforms').isVisible()).toBe(false);
+    expect(await page.getByTestId('matrix-section').count()).toBe(0);
+    expect(await audit(page), 'android collapsed').toEqual([]);
+    await toggle.click();
+    expect(await toggle.getAttribute('aria-expanded')).toBe('true');
+    expect(await page.getByTestId('other-platforms').isVisible()).toBe(true);
+    expect(await page.getByTestId('matrix-section').isVisible()).toBe(true);
+    expect(await audit(page), 'android expanded').toEqual([]);
+    await page.getByTestId('os-windows').click();
+    await page.getByTestId('panel-windows').waitFor({ state: 'visible' });
+    expect(await page.getByTestId('download-now').getAttribute('href')).toContain('Windows-');
+    expect(errors).toEqual([]);
+    await ctx.close();
+  }, 60_000);
+  it('prioritises Windows ARM64 via userAgentData.getHighEntropyValues and passes axe', async () => {
+    const ctx = await browser.newContext({
+      ...DESKTOP,
+      userAgent: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/130.0.0.0 Safari/537.36',
+    });
+    await ctx.route('https://api.github.com/**', (route) => route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(mockRelease()) }));
+    const page = await ctx.newPage(), errors: string[] = [];
+    page.on('pageerror', (e) => errors.push(e.message));
+    await page.addInitScript(() => {
+      Object.defineProperty(navigator, 'userAgentData', {
+        value: { platform: 'Windows', mobile: false, getHighEntropyValues: async () => ({ architecture: 'arm', bitness: '64' }) },
+        configurable: true,
+      });
+    });
+    await page.goto(base + '/downloads/', { waitUntil: 'networkidle' });
+    await page.getByTestId('panel-windows').waitFor({ state: 'visible' });
+    await expect.poll(() => page.getByTestId('download-now').getAttribute('href')).toContain('Windows-ARM64.exe');
+    expect(await page.getByTestId('arch-arm64').getAttribute('aria-pressed')).toBe('true');
+    expect(await page.getByTestId('toggle-all-platforms').getAttribute('aria-expanded')).toBe('false');
+    expect(await audit(page), 'windows arm64').toEqual([]);
+    expect(errors).toEqual([]);
+    await ctx.close();
+  }, 60_000);
+  it('shows macOS architectures clearly when CPU architecture is hidden (Safari/Firefox)', async () => {
+    const ctx = await browser.newContext({
+      ...DESKTOP,
+      userAgent: 'Mozilla/5.0 (Macintosh; Intel Mac OS X 14_5) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.5 Safari/605.1.15',
+    });
+    // Offer separate Apple silicon and Intel DMGs (no universal file).
+    const release = mockRelease();
+    release[0]!.assets = release[0]!.assets.filter((a) => !a.name.includes('Universal') || a.name.includes('Android'));
+    await ctx.route('https://api.github.com/**', (route) => route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(release) }));
+    const page = await ctx.newPage(), errors: string[] = [];
+    page.on('pageerror', (e) => errors.push(e.message));
+    await page.addInitScript(() => {
+      Object.defineProperty(navigator, 'platform', { value: 'MacIntel', configurable: true });
+      Object.defineProperty(navigator, 'userAgentData', { value: undefined, configurable: true });
+    });
+    await page.goto(base + '/downloads/', { waitUntil: 'networkidle' });
+    await page.getByTestId('panel-macos').waitFor({ state: 'visible' });
+    await page.getByTestId('macos-multi-arch').waitFor({ state: 'visible' });
+    const links = await page.getByTestId('file-link').evaluateAll((els) => els.map((e) => e.getAttribute('href') ?? ''));
+    expect(links.some((h) => h.includes('macOS-AppleSilicon.dmg'))).toBe(true);
+    expect(links.some((h) => h.includes('macOS-Intel.dmg'))).toBe(true);
+    expect(await page.getByTestId('toggle-all-platforms').getAttribute('aria-expanded')).toBe('false');
+    expect(await audit(page), 'macos unknown arch').toEqual([]);
+    expect(errors).toEqual([]);
+    await ctx.close();
+  }, 60_000);
+  it('shows all platforms immediately when OS is unknown', async () => {
+    const ctx = await browser.newContext({ ...DESKTOP, userAgent: 'CustomDevice/1.0' });
+    await ctx.route('https://api.github.com/**', (route) => route.fulfill({ status: 200, contentType: 'application/json', body: '[]' }));
+    const page = await ctx.newPage(), errors: string[] = [];
+    page.on('pageerror', (e) => errors.push(e.message));
+    await page.addInitScript(() => {
+      Object.defineProperty(navigator, 'platform', { value: '', configurable: true });
+      Object.defineProperty(navigator, 'userAgentData', { value: undefined, configurable: true });
+    });
+    await page.goto(base + '/downloads/', { waitUntil: 'networkidle' });
+    await page.getByTestId('unknown-os-banner').waitFor({ state: 'visible' });
+    expect(await page.getByTestId('os-windows').isVisible()).toBe(true);
+    expect(await page.getByTestId('os-android').isVisible()).toBe(true);
+    expect(await page.getByTestId('toggle-all-platforms').count()).toBe(0);
+    expect(await page.getByTestId('matrix-section').isVisible()).toBe(true);
     expect(errors).toEqual([]);
     await ctx.close();
   }, 60_000);

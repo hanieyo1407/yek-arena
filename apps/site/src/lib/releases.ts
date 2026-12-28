@@ -89,14 +89,82 @@ export const newest = (list: Release[]) => { const all = list.filter((r) => numb
 export const newerTrial = (list: Release[]) => { const t = newest(list.filter((r) => isTrial(r.version))), f = newest(list.filter((r) => !isTrial(r.version))); return t && (!f || compareVersions(t.version, f.version) < 0) ? t : null; };
 export type OS = 'windows' | 'macos' | 'linux' | 'android' | 'ios';
 export type Arch = 'arm64' | 'x64' | 'unknown';
+export interface UADataHint {
+  platform?: string;
+  mobile?: boolean;
+  getHighEntropyValues?(hints: string[]): Promise<{ architecture?: string; bitness?: string; platform?: string }>;
+}
+export interface NavigatorLike {
+  userAgent?: string;
+  platform?: string;
+  maxTouchPoints?: number;
+  userAgentData?: UADataHint;
+}
+export interface DetectedDevice {
+  os: OS | 'unknown';
+  arch: Arch;
+  source: 'ua-data' | 'ua-fallback' | 'none';
+}
+/** Maps a UA-CH `architecture` + `bitness` pair to the release target architectures we build. */
+export function normalizeArch(raw?: string | null, bitness?: string | null): Arch {
+  const v = (raw ?? '').trim().toLowerCase(), b = (bitness ?? '').trim();
+  if (!v) return 'unknown';
+  if (v === 'arm64' || v === 'aarch64') return 'arm64';
+  if (v === 'arm') return b === '64' ? 'arm64' : 'unknown';
+  if (v === 'x86_64' || v === 'amd64' || v === 'x64' || v === 'ia32e') return 'x64';
+  if (v === 'x86') return b === '64' ? 'x64' : 'unknown';
+  return 'unknown';
+}
+/** Maps a `navigator.userAgentData.platform` (or `navigator.platform`) string to our OS union. */
+export function osFromPlatform(platform?: string | null): OS | null {
+  const p = (platform ?? '').trim().toLowerCase();
+  if (!p) return null;
+  if (/android/.test(p)) return 'android';
+  if (/iphone|ipad|ipod|\bios\b/.test(p)) return 'ios';
+  if (/win/.test(p)) return 'windows';
+  if (/mac/.test(p)) return 'macos';
+  if (/linux|cros|chrome os|x11/.test(p)) return 'linux';
+  return null;
+}
 /** What the visitor's device says about itself. Only a hint: every other choice stays one tap away. */
-export function guessDevice(ua: string, touch = 0): { os: OS | null; arch: Arch } {
-  if (/iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && touch > 1)) return { os: 'ios', arch: 'arm64' };
-  if (/Android/.test(ua)) return { os: 'android', arch: /; arm64\)|; aarch64\)/.test(ua) ? 'arm64' : /; armv7l\)|; arm\)/.test(ua) ? 'unknown' : /; x86_64\)|; x86\)/.test(ua) ? 'x64' : 'unknown' };
-  if (/Windows/.test(ua)) return { os: 'windows', arch: /Windows.*(ARM|ARM64)/.test(ua) ? 'arm64' : /WOW64|Win64|x64|amd64/.test(ua) ? 'x64' : 'unknown' };
-  if (/Macintosh|Mac OS X/.test(ua)) return { os: 'macos', arch: 'unknown' };
-  if (/Linux|X11|CrOS/.test(ua)) return { os: 'linux', arch: /aarch64|arm64/.test(ua) ? 'arm64' : /x86_64|amd64/.test(ua) ? 'x64' : 'unknown' };
+export function guessDevice(ua: string, touch = 0, platform = ''): { os: OS | null; arch: Arch } {
+  const combined = `${ua} ${platform}`;
+  if (/iPhone|iPad|iPod/i.test(combined) || ((/Macintosh/i.test(ua) || /^Mac/i.test(platform)) && touch > 1)) return { os: 'ios', arch: 'arm64' };
+  if (/Android/i.test(combined)) return { os: 'android', arch: /;\s*(arm64|aarch64)\b|\b(arm64-v8a|aarch64)\b/i.test(combined) ? 'arm64' : /;\s*(armv7l|arm)\b/i.test(combined) ? 'unknown' : /;\s*(x86_64|x64)\b|\bx86_64\b/i.test(combined) ? 'x64' : 'unknown' };
+  if (/Windows/i.test(ua) || /^Win/i.test(platform)) return { os: 'windows', arch: /Windows.*(ARM|ARM64)|\b(ARM64|AArch64)\b/i.test(combined) ? 'arm64' : /WOW64|Win64|\b(x64|amd64|x86_64)\b/i.test(combined) ? 'x64' : 'unknown' };
+  if (/Macintosh|Mac OS X/i.test(ua) || /^Mac/i.test(platform)) return { os: 'macos', arch: /\b(arm64|aarch64)\b/i.test(combined) ? 'arm64' : 'unknown' };
+  if (/Linux|X11|CrOS/i.test(ua) || /Linux|CrOS|X11/i.test(platform)) return { os: 'linux', arch: /\b(aarch64|arm64)\b/i.test(combined) ? 'arm64' : /\b(x86_64|amd64|x64)\b/i.test(combined) ? 'x64' : 'unknown' };
   return { os: null, arch: 'unknown' };
+}
+/** Synchronous first pass using `navigator.userAgentData.platform` (when present) with UA/platform fallback. */
+export function detectDeviceSync(nav?: NavigatorLike | null): DetectedDevice {
+  if (!nav) return { os: 'unknown', arch: 'unknown', source: 'none' };
+  const ua = nav.userAgent ?? '', platform = nav.platform ?? '', touch = nav.maxTouchPoints ?? 0;
+  const fallback = guessDevice(ua, touch, platform);
+  const fromHint = osFromPlatform(nav.userAgentData?.platform);
+  if (fromHint) {
+    // Handle iPadOS or mobile hint edge cases while keeping Android/iOS accurate.
+    const os = fromHint === 'macos' && touch > 1 ? 'ios' : fromHint;
+    const arch: Arch = os === 'ios' ? 'arm64' : fallback.os === os ? fallback.arch : 'unknown';
+    return { os, arch, source: 'ua-data' };
+  }
+  if (fallback.os) return { os: fallback.os, arch: fallback.arch, source: 'ua-fallback' };
+  return { os: 'unknown', arch: 'unknown', source: 'none' };
+}
+/** Full browser detection using Chromium's `userAgentData.getHighEntropyValues(['architecture', 'bitness'])` when available. */
+export async function detectDevice(nav?: NavigatorLike | null): Promise<DetectedDevice> {
+  const base = detectDeviceSync(nav);
+  const uaData = nav?.userAgentData;
+  if (!uaData?.getHighEntropyValues) return base;
+  try {
+    const entropy = await uaData.getHighEntropyValues(['architecture', 'bitness']);
+    const os = base.os !== 'unknown' ? base.os : (osFromPlatform(entropy?.platform) ?? 'unknown');
+    const archFromEntropy = normalizeArch(entropy?.architecture, entropy?.bitness);
+    const arch: Arch = os === 'ios' ? 'arm64' : archFromEntropy !== 'unknown' ? archFromEntropy : base.arch;
+    return { os, arch, source: os !== 'unknown' ? 'ua-data' : base.source };
+  } catch {
+    return base;
+  }
 }
 /** The build that fits a system and processor best, among those that exist. Null when there is none. */
 export function recommend(files: File[], os: OS | null, arch: Arch): TargetId | null {
