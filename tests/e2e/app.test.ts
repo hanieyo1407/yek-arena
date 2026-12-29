@@ -40,6 +40,34 @@ describe('offline', () => {
 });
 
 describe('online', () => {
+  it('keeps the room dialog in view when changing rules below the fold', async () => {
+    const a = await w.device('RuleHost', PHONE);
+    await register(a, 'rule_host');
+    await a.page.getByTestId('open-room').click();
+    const dialog = a.page.getByRole('dialog', { name: 'Open a room' });
+    await dialog.getByText('Every rule').click();
+    const same = dialog.getByText('Same kind', { exact: true });
+    await same.scrollIntoViewIfNeeded();
+
+    // Only the inner rules pane should scroll. A blank dialog still passes isVisible().
+    const checkDialog = async () => {
+      expect(await dialog.evaluate((el) => el.scrollTop)).toBe(0);
+      expect(await dialog.getByTestId('create-ok').evaluate((button) => {
+        const { x, y, width, height } = button.getBoundingClientRect();
+        return button.contains(document.elementFromPoint(x + width / 2, y + height / 2));
+      })).toBe(true);
+    };
+    await same.tap();
+    await checkDialog();
+    const stacking = dialog.getByRole('radio', { name: 'Same kind' });
+    expect(await stacking.isChecked()).toBe(true);
+
+    await dialog.getByText('Seven-Zero', { exact: true }).tap();
+    await checkDialog();
+    expect(await dialog.getByRole('switch', { name: /^Seven-Zero/ }).isChecked()).toBe(true);
+    expect(await stacking.isChecked()).toBe(true);
+  });
+
   it('a phone and a computer share a room, chat, lose their connection, and finish the match', async () => {
     const a = await w.device('PhoneOne', PHONE), b = await w.device('DeskTwo', DESKTOP); await register(a, 'phone_one'); await register(b, 'desk_two');
     await a.page.getByTestId('open-room').click(); await a.page.getByTestId('create-ok').click(); const code = (await text(a, 'code'))!; expect(code).toHaveLength(5); await a.shot('room');

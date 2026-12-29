@@ -39,13 +39,13 @@ export function Field({ label, hint, error, ...p }: { label: string; hint?: stri
   return <div><label htmlFor={id} className="mb-1 block font-bold">{label}</label><input id={id} className="field" aria-describedby={hint || error ? `${id}h` : undefined} aria-invalid={!!error || undefined} {...p} />{(error || hint) && <p id={`${id}h`} className={`mt-1 text-sm ${error ? 'font-bold text-alarm' : 'text-sub'}`}>{error || hint}</p>}</div>;
 }
 export function Toggle({ label, hint, on, set, disabled }: { label: string; hint?: string; on: boolean; set: (v: boolean) => void; disabled?: boolean }) {
-  return <label className={`flex min-h-12 items-center justify-between gap-4 py-1.5 ${disabled ? 'opacity-60' : 'cursor-pointer'}`}><span><span className="block font-bold leading-snug">{label}</span>{hint && <span className="block text-sm text-sub">{hint}</span>}</span>
+  return <label className={`relative flex min-h-12 items-center justify-between gap-4 py-1.5 ${disabled ? 'opacity-60' : 'cursor-pointer'}`}><span><span className="block font-bold leading-snug">{label}</span>{hint && <span className="block text-sm text-sub">{hint}</span>}</span>
     <input type="checkbox" role="switch" className="peer sr-only" checked={on} disabled={disabled} onChange={(e) => { play('tap'); set(e.target.checked); }} />
     <span aria-hidden="true" className={`relative h-7 w-12 shrink-0 rounded-[3px] transition-colors peer-focus-visible:outline-3 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-hot ${on ? 'bg-hot' : 'bg-sub/50'}`}><span className={`absolute left-1 top-1 size-5 rounded-[2px] transition-transform ${on ? 'translate-x-5 bg-paper' : 'bg-ink'}`} /></span></label>;
 }
 export function Seg<T extends string | number>({ label, value, options, set, disabled, hideLabel }: { label: string; value: T; options: readonly (readonly [T, string])[]; set: (v: T) => void; disabled?: boolean; hideLabel?: boolean }) {
   const name = useId();
-  return <fieldset disabled={disabled} className={disabled ? 'opacity-60' : ''}><legend className={hideLabel ? 'sr-only' : 'mb-1 font-bold'}>{label}</legend><div className="flex flex-wrap gap-1 rounded-md bg-dent p-1">{options.map(([v, text]) => <label key={v} className={`flex min-h-10 flex-1 cursor-pointer items-center justify-center whitespace-nowrap rounded-md px-3 text-center font-bold has-focus-visible:outline-3 has-focus-visible:outline-hot ${v === value ? 'bg-ink text-paper' : 'text-ink hover:bg-line'}`}><input type="radio" name={name} className="sr-only" checked={v === value} onChange={() => { play('tap'); set(v); }} />{text}</label>)}</div></fieldset>;
+  return <fieldset disabled={disabled} className={disabled ? 'opacity-60' : ''}><legend className={hideLabel ? 'sr-only' : 'mb-1 font-bold'}>{label}</legend><div className="flex flex-wrap gap-1 rounded-md bg-dent p-1">{options.map(([v, text]) => <label key={v} className={`relative flex min-h-10 flex-1 cursor-pointer items-center justify-center whitespace-nowrap rounded-md px-3 text-center font-bold has-focus-visible:outline-3 has-focus-visible:outline-hot ${v === value ? 'bg-ink text-paper' : 'text-ink hover:bg-line'}`}><input type="radio" name={name} className="sr-only" checked={v === value} onChange={() => { play('tap'); set(v); }} />{text}</label>)}</div></fieldset>;
 }
 export function Stepper({ label, value, min, max, step = 1, set, disabled, show }: { label: string; value: number; min: number; max: number; step?: number; set: (v: number) => void; disabled?: boolean; show?: (v: number) => string }) {
   const t = useT(), b = 'grid size-11 place-items-center rounded-md bg-dent hover:bg-line disabled:opacity-40';
@@ -59,9 +59,10 @@ export function Select<T extends string>({ label, value, options, set, disabled 
 export function Sheet({ title, onClose, children, wide, foot }: { title: string; onClose: () => void; children: ReactNode; wide?: boolean; foot?: ReactNode }) {
   const ref = useRef<HTMLDialogElement>(null), t = useT();
   useEffect(() => { const d = ref.current!; if (!d.open) d.showModal(); return () => d.close(); }, []);
-  return <dialog ref={ref} aria-label={title} onCancel={(e) => { e.preventDefault(); onClose(); }} onClick={(e) => { if (e.target === ref.current) onClose(); }} className={`paper rise fixed inset-x-0 bottom-0 top-auto w-full overflow-hidden rounded-b-none sm:inset-0 sm:rounded-b-md ${wide ? 'sm:max-w-3xl' : 'sm:max-w-md'} sm:m-auto sm:h-fit`}>
+  // Focus may scroll an overflow-hidden dialog. Keep scrolling and positioned inputs inside the body.
+  return <dialog ref={ref} aria-label={title} onCancel={(e) => { e.preventDefault(); onClose(); }} onClick={(e) => { if (e.target === ref.current) onClose(); }} className={`paper rise fixed inset-x-0 bottom-0 top-auto w-full overflow-clip rounded-b-none sm:inset-0 sm:rounded-b-md ${wide ? 'sm:max-w-3xl' : 'sm:max-w-md'} sm:m-auto sm:h-fit`}>
     <div className="flex max-h-[88dvh] flex-col"><div className="flex items-center justify-between gap-3 border-b border-line py-2 pl-4 pr-2"><h2 className="text-lg">{title}</h2><IconBtn icon="close" label={t('Close')} className="hover:bg-dent" onClick={onClose} /></div>
-      <div className="overflow-y-auto overscroll-contain p-4">{children}</div>{foot && <div className="flex gap-2 border-t border-line p-3 pb-[max(.75rem,env(safe-area-inset-bottom))]">{foot}</div>}</div></dialog>;
+      <div className="relative overflow-y-auto overscroll-contain p-4">{children}</div>{foot && <div className="flex gap-2 border-t border-line p-3 pb-[max(.75rem,env(safe-area-inset-bottom))]">{foot}</div>}</div></dialog>;
 }
 interface Ask { text: string; detail?: string; yes: string; tone?: Tone; done: (ok: boolean) => void }
 const asks = createStore<{ q: Ask | null }>({ q: null });
