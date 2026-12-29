@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { isOsIcon, OsIcon } from './os-icons.tsx';
 
 /** The same line icons as in the game, drawn on a 24-unit grid with square-ended strokes. */
 const P: Record<string, ReactNode> = {
@@ -18,14 +19,9 @@ const P: Record<string, ReactNode> = {
   alert: <><path d="M12 3 2.5 20h19z" /><path d="M12 9.5v5M12 17.2v.3" /></>, external: <><path d="M13.5 4.5h6v6M19.5 4.5 11 13" /><path d="M17 13.5v6H4.5V7h6" /></>, people2: <><circle cx="9" cy="8" r="3.5" /><path d="M2.5 20c0-4 2.8-6.5 6.5-6.5s6.5 2.5 6.5 6.5" /></>,
   ban: <><circle cx="12" cy="12" r="8.5" /><path d="m6 6 12 12" /></>, refresh: <path d="M19.5 8.5A8.5 8.5 0 1 0 20.5 13M20.5 3.5v5h-5" />, link: <><path d="M10 14a4.5 4.5 0 0 0 6.4 0l3-3a4.5 4.5 0 0 0-6.4-6.4l-1.2 1.2" /><path d="M14 10a4.5 4.5 0 0 0-6.4 0l-3 3a4.5 4.5 0 0 0 6.4 6.4l1.2-1.2" /></>, download2: <><path d="M4 4.5h16v12H4z" /><path d="M8 20h8M12 16.5V20M12 7v6M9 10.5l3 3 3-3" /></>,
 };
-/** A system as a sign, in the same line style. */
-const SYSTEM: Record<string, ReactNode> = {
-  windows: <path d="M3.5 6.5 10.5 5.5V11H3.5zM12 5.3 20.5 4v7H12zM3.5 12.5H10.5V18L3.5 17zM12 12.5H20.5V20L12 18.7z" />,
-  linux: <><path d="M12 2.8c2.6 0 3.8 2.4 3.8 5.2 0 1.8.9 3 1.9 4.6 1.2 2 1.8 4.2.3 5.5-1 .9-3.3 1-4.4 1.9h-3.2c-1.1-.9-3.4-1-4.4-1.9-1.5-1.3-.9-3.5.3-5.5 1-1.6 1.9-2.8 1.9-4.6 0-2.8 1.2-5.2 3.8-5.2z" /><path d="M10.4 8.2v.4M13.6 8.2v.4M10.3 11.3 12 12.4l1.7-1.1" /></>,
-  macos: <><path d="M16.5 12.5c0-2 1.2-3.2 2.5-3.8-1-1.6-2.6-2-4-2-1.3 0-2.2.6-3 .6s-1.7-.6-3-.6c-2.5 0-5 2-5 5.5 0 3.2 2.2 8.3 4.6 8.3 1 0 1.8-.7 3.4-.7s2.4.7 3.4.7c1.8 0 3.4-3 4.1-5-1.8-.8-3-2.3-3-4z" /><path d="M12 6.5c1.2-2 3-3 5-3 0 2.3-1.4 4-3.5 4.5" /></>,
-  android: <><path d="M3.5 16.5a8.5 8.5 0 0 1 17 0zM7 7.5 5.5 5M17 7.5 18.5 5" /><path d="M8.5 12.5h.01M15.5 12.5h.01" /></>,
-  ios: <><rect x="6.5" y="2.5" width="11" height="19" /><path d="M10 18.5h4" /></>, browser: <><path d="M3 4.5h18v15H3zM3 8.5h18M6 6.5h.01M8.5 6.5h.01" /></>,
+export const Icon = ({ name, size = 22, className = '' }: { name: string; size?: number; className?: string }) => {
+  if (isOsIcon(name)) return <OsIcon name={name} size={size} className={className} />;
+  return (
+    <svg viewBox="0 0 24 24" width={size} height={size} className={`ic ${className}`} fill={name === 'play' ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth="2" strokeLinejoin="round" strokeLinecap="square" aria-hidden="true" focusable="false">{P[name] ?? null}</svg>
+  );
 };
-export const Icon = ({ name, size = 22, className = '' }: { name: string; size?: number; className?: string }) => (
-  <svg viewBox="0 0 24 24" width={size} height={size} className={`ic ${className}`} fill={name === 'play' || name === 'windows' ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth="2" strokeLinejoin="round" strokeLinecap="square" aria-hidden="true" focusable="false">{P[name] ?? SYSTEM[name] ?? null}</svg>
-);

@@ -94,6 +94,9 @@ describe('the built website', () => {
     for (const word of ['Windows', 'macOS', 'Linux', 'Android', 'iPhone and iPad', 'App Store']) expect(d).toContain(word);
     // Every platform and processor the release tools are set up for is named.
     for (const word of ['ARM64', 'x86_64', 'Apple silicon', 'AppImage', 'DEB', 'RPM']) expect(d).toContain(word);
+    // Every platform icon is rendered as a local inline SVG marked aria-hidden.
+    for (const icon of ['windows', 'macos', 'linux', 'android', 'ios', 'browser']) expect(d, icon).toContain(`ic-os-${icon}`);
+    expect(d).toContain('aria-hidden="true"');
   });
   it('names the configured repository and the owners', () => {
     for (const file of ['about/index.html', 'privacy/index.html', 'terms/index.html']) {
