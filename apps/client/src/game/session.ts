@@ -10,10 +10,10 @@ export type CupSummary = Extract<Push, { t: 'tourneys' }>['list'][number];
 export interface ChatLine { id: number; pid: string; name: string; text: string; team: boolean; at: number }
 export interface SessionState {
   mode: Mode; link: LinkState; latency: number; me: Person | null; hostName: string; lastError: string;
-  room: RoomView | null; game: GameView | null; result: ResultPush | null; chat: ChatLine[]; unread: number; emotes: Record<string, { id: Emote; n: number }>;
+  room: RoomView | null; game: GameView | null; pendingMove: Move | null; result: ResultPush | null; chat: ChatLine[]; unread: number; emotes: Record<string, { id: Emote; n: number }>;
   rooms: RoomSummary[]; cups: CupSummary[]; cup: Record<string, TourneyView>; queue: { mode: string; waiting: number; since: number } | null;
 }
-const blank = (mode: Mode): SessionState => ({ mode, link: 'idle', latency: 0, me: null, hostName: '', lastError: '', room: null, game: null, result: null, chat: [], unread: 0, emotes: {}, rooms: [], cups: [], cup: {}, queue: null });
+const blank = (mode: Mode): SessionState => ({ mode, link: 'idle', latency: 0, me: null, hostName: '', lastError: '', room: null, game: null, pendingMove: null, result: null, chat: [], unread: 0, emotes: {}, rooms: [], cups: [], cup: {}, queue: null });
 
 /**
  * One connection to a hub and everything it has told us. The screens only ever talk to a Session, so
@@ -28,7 +28,7 @@ export class Session {
 
   async connect(o: ClientOptions) {
     this.close(); const c = new GameClient(o); this.client = c; this.store.set({ ...blank(this.mode), link: 'connecting' });
-    c.onState((link) => { if (this.client === c) this.store.set({ link, latency: c.latency, lastError: c.lastError, ...(link === 'lost' ? { room: null, game: null, queue: null } : {}) }); });
+    c.onState((link) => { if (this.client === c) this.store.set({ link, latency: c.latency, lastError: c.lastError, ...(link === 'lost' ? { room: null, game: null, pendingMove: null, queue: null } : {}) }); });
     c.onPush((m) => { if (this.client === c) this.take(m); });
     await c.connect();
   }
@@ -42,12 +42,19 @@ export class Session {
     switch (m.t) {
       case 'welcome': return set({ me: m.you, hostName: m.hostName });
       case 'room': {
-        if (!m.room) { if (m.reason) toast(m.reason); return set({ room: null, game: null, result: s.room ? null : s.result, chat: [], unread: 0, emotes: {} }); }
+        if (!m.room) { if (m.reason) toast(m.reason); return set({ room: null, game: null, pendingMove: null, result: s.room ? null : s.result, chat: [], unread: 0, emotes: {} }); }
         for (const p of m.room.seats) this.seats.set(p.pid, { ...p, bot: p.bot });
         const other = s.room?.code !== m.room.code;
-        return set({ room: m.room, ...(other ? { chat: [], unread: 0, result: null, game: null } : {}), ...(m.room.phase === 'lobby' ? { game: null, result: null } : {}) });
+        return set({ room: m.room, ...(other ? { chat: [], unread: 0, result: null, game: null, pendingMove: null } : {}), ...(m.room.phase === 'lobby' ? { game: null, pendingMove: null, result: null } : {}) });
       }
-      case 'game': { const prev = s.game?.matchId === m.view.matchId ? s.game : null; set({ game: m.view }); for (const f of this.watchers) f(m.ev, prev, m.view); return; }
+      case 'game': {
+        const prev = s.game?.matchId === m.view.matchId ? s.game : null;
+        // A same-version sync is not confirmation of a move still in transit.
+        const unchanged = prev?.roundNo === m.view.roundNo && prev.v === m.view.v;
+        set({ game: m.view, pendingMove: unchanged ? s.pendingMove : null });
+        for (const f of this.watchers) f(m.ev, prev, m.view);
+        return;
+      }
       case 'chat': return set({ chat: [...s.chat, { id: ++this.lines, ...m }].slice(-100), unread: m.pid === s.me?.pid ? s.unread : s.unread + 1 });
       case 'emote': { const n = ++this.lines; set({ emotes: { ...s.emotes, [m.pid]: { id: m.id, n } } }); setTimeout(() => this.store.set((x) => (x.emotes[m.pid]?.n === n ? { emotes: Object.fromEntries(Object.entries(x.emotes).filter(([k]) => k !== m.pid)) } : {})), 2600); return; }
       case 'result': {
@@ -74,10 +81,27 @@ export class Session {
   request<T extends RequestType>(t: T, body: Req<T>): Promise<unknown> { return this.client ? this.client.request(t, body) : Promise.reject(new Error('Not connected')); }
   /** Sends a request and shows the host's reason when it is refused. Resolves to null in that case. */
   async act<T extends RequestType>(t: T, body: Req<T>): Promise<unknown> { try { return (await this.request(t, body)) ?? true; } catch (e) { toast((e as Error).message, 'bad'); return null; } }
-  /** A stale move only means the table changed first; the newest state is already on its way. */
-  async move(move: Move): Promise<boolean> {
-    const g = this.store.get().game; if (!g) return false;
-    try { await this.request('move', { v: g.v, move }); return true; } catch (e) { if ((e as { code?: string }).code === 'STALE') void this.request('sync', {}).catch(() => {}); else toast((e as Error).message, 'bad'); return false; }
+  /** Only the pending indicator is local. The Hub sends the new view before acknowledging a move. */
+  async move(move: Move, view: GameView): Promise<boolean> {
+    const { game, pendingMove } = this.store.get(), client = this.client;
+    const race = move.t === 'uno' || move.t === 'catch';
+    if (!client || game !== view || (!race && pendingMove)) return false;
+    if (!race) this.store.set({ pendingMove: move });
+    try {
+      await client.request('move', { v: view.v, move }, { retry: false });
+      // If a transport delivered the acknowledgement first, keep the guard until resynced.
+      if (this.store.get().pendingMove === move) await client.request('sync', {}, { retry: false });
+      return true;
+    } catch (e) {
+      if (this.client !== client) return false;
+      const code = (e as { code?: string }).code;
+      if (code === 'STALE' || code === 'TIMEOUT') void client.request('sync', {}).catch(() => {});
+      toast((e as Error).message, 'bad');
+      return false;
+    } finally {
+      // A snapshot may already have released this turn and a new move may be pending.
+      if (this.store.get().pendingMove === move) this.store.set({ pendingMove: null });
+    }
   }
   read() { if (this.store.get().unread) this.store.set({ unread: 0 }); }
   /** Milliseconds left until a moment on the host's clock. */

@@ -66,6 +66,10 @@
 @media (orientation: portrait) { .table-mark { inset: 19% 4% 27%; } }
 .table-mark::after { content: ''; position: absolute; inset: 2px; background: var(--stage); clip-path: var(--edge); }
 .hand-card { position: absolute; bottom: 0; left: 0; transition: transform 0.22s cubic-bezier(0.2, 0.8, 0.3, 1), filter 0.2s; transform-origin: 50% 100%; }
+[data-table] button, .hand-card { touch-action: manipulation; }
+.hand-card[aria-busy="true"] { opacity: .42; --lift: -12px; }
+[data-at="pile"][aria-busy="true"] { opacity: .55; }
+[data-table] .btn[aria-busy="true"] { opacity: .85; outline: 2px solid var(--color-lime); }
 .hand-card:focus-visible { outline-offset: -1px; }
 /* Hover lifts a card for a mouse; a finger gets the same lift while it presses, and the lifted card keeps an outline, so the first of two taps is visible on touch screens too. */
 .hand-card[data-card]:active { --lift: 10px; z-index: 1; }

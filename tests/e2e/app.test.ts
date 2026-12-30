@@ -40,6 +40,51 @@ describe('offline', () => {
 });
 
 describe('online', () => {
+  it('shows a pending draw immediately, suppresses repeats and rolls back a delayed Hub refusal', async () => {
+    const a = await w.device('Latency', PHONE), page = a.page;
+    let draws = 0, staleId = '';
+    const replies: (() => void)[] = [];
+    await page.routeWebSocket('**/ws', (socket) => {
+      const server = socket.connectToServer();
+      socket.onMessage((data) => {
+        const msg = JSON.parse(String(data));
+        // Force a real STALE reply, then hold it until the UI has been checked.
+        if (msg.t === 'move' && msg.move.t === 'draw' && ++draws === 1) {
+          staleId = msg.i;
+          server.send(JSON.stringify({ ...msg, v: msg.v + 1 }));
+        } else server.send(data);
+      });
+      server.onMessage((data) => {
+        const msg = JSON.parse(String(data));
+        if (msg.t === 'err' && msg.i === staleId) replies.push(() => socket.send(data));
+        else socket.send(data);
+      });
+    });
+    await register(a, 'latency');
+    for (const id of ['open-room', 'create-ok', 'fill', 'start']) await page.getByTestId(id).click();
+    await page.getByTestId('hand').waitFor();
+    await play([a], { until: '[data-testid=draw]:enabled', ms: 20_000 });
+    const draw = page.getByTestId('draw'), pile = page.getByTestId('pile');
+    const hand = () => page.locator('[data-card]').evaluateAll((cards) => cards.map((c) => c.getAttribute('data-card')));
+    const before = await hand();
+    await draw.tap();
+    expect(await draw.getAttribute('aria-busy')).toBe('true');
+    expect(await pile.isDisabled()).toBe(true);
+    expect(await hand()).toEqual(before);
+    await draw.dispatchEvent('click');
+    await page.keyboard.press('d');
+    await expect.poll(() => replies.length).toBe(1);
+    expect(draws).toBe(1);
+    replies[0]!();
+    await page.getByText('The table changed before your move arrived').waitFor();
+    expect(await draw.isEnabled()).toBe(true);
+    expect(await pile.getAttribute('aria-busy')).toBe('false');
+    expect(await hand()).toEqual(before);
+    await pile.tap();
+    await expect.poll(async () => (await hand()).length).toBeGreaterThan(before.length);
+    expect(draws).toBe(2);
+  });
+
   it('a phone and a computer share a room, chat, lose their connection, and finish the match', async () => {
     const a = await w.device('PhoneOne', PHONE), b = await w.device('DeskTwo', DESKTOP); await register(a, 'phone_one'); await register(b, 'desk_two');
     await a.page.getByTestId('open-room').click(); await a.page.getByTestId('create-ok').click(); const code = (await text(a, 'code'))!; expect(code).toHaveLength(5); await a.shot('room');

@@ -6,7 +6,7 @@ export type Dial = () => Promise<Socket>;
 export type LinkState = 'idle' | 'connecting' | 'online' | 'reconnecting' | 'lost';
 export class RequestError extends Error { constructor(public code: string, message: string) { super(message); } }
 
-interface Waiting { text: string; ok(d: unknown): void; no(e: Error): void }
+interface Waiting { retry: boolean; text: string; ok(d: unknown): void; no(e: Error): void }
 export interface ClientOptions {
   dial: Dial; hello: () => Omit<Req<'hello'>, 'proto'>;
   /** Stop trying after this long without a connection. */
@@ -92,6 +92,12 @@ export class GameClient {
     if (this.socket !== s || this.closed) return;
     this.socket = null; if (this.beat) clearInterval(this.beat); this.beat = null;
     if (this.state !== 'online') return; // open() is still running and reports the failure itself
+    // A caller that rolls back on disconnect must not have its request replayed later.
+    for (const [id, w] of this.waiting) {
+      if (w.retry) continue;
+      this.waiting.delete(id);
+      w.no(new RequestError('CLOSED', 'The connection was closed'));
+    }
     this.downSince = Date.now(); this.set('reconnecting'); this.again();
   }
   private again() {
@@ -107,12 +113,12 @@ export class GameClient {
   }
 
   private id() { return `${this.epoch}:${++this.seq}`; }
-  request<T extends RequestType>(t: T, body: Req<T>): Promise<unknown> {
-    if (this.closed || this.state === 'idle' || this.state === 'lost') return Promise.reject(new RequestError('CLOSED', 'Not connected'));
+  request<T extends RequestType>(t: T, body: Req<T>, { retry = true } = {}): Promise<unknown> {
+    if ((!retry && this.state !== 'online') || this.closed || this.state === 'idle' || this.state === 'lost') return Promise.reject(new RequestError('CLOSED', 'Not connected'));
     const i = this.id(), text = JSON.stringify({ ...body, i, t });
     return new Promise((ok, no) => {
       const limit = setTimeout(() => { this.waiting.delete(i); no(new RequestError('TIMEOUT', 'The host did not answer in time')); }, 15_000);
-      this.waiting.set(i, { text, ok: (d) => { clearTimeout(limit); ok(d); }, no: (e) => { clearTimeout(limit); no(e); } });
+      this.waiting.set(i, { retry, text, ok: (d) => { clearTimeout(limit); ok(d); }, no: (e) => { clearTimeout(limit); no(e); } });
       if (this.state === 'online') this.socket?.send(text);
     });
   }

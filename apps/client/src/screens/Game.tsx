@@ -33,7 +33,8 @@ function flyIn(el: Element | null, from: DOMRect | null | undefined, delay = 0, 
 export function Game({ s }: { s: Session }) {
   const st = useSession(s), room = st.room!, g = st.game!, cfg = useSettings(), me = g.you && g.players.some((p) => p.pid === g.you) ? g.you : null;
   const [ref, { w, h }] = useSize<HTMLDivElement>(), [mainRef, area] = useSize<HTMLElement>(), [flights, setFlights] = useState<Flight[]>([]), [banner, setBanner] = useState<Banner | null>(null), [line, setLine] = useState(''), [fx, setFx] = useState<Record<string, { n: number; text: string }>>({});
-  const [wild, setWild] = useState<Card | null>(null), [seven, setSeven] = useState<Card | null>(null), [lifted, setLifted] = useState<number | null>(null), [chat, setChat] = useState(false), [busy, setBusy] = useState(false), [showRound, setShowRound] = useState(false);
+  const [wild, setWild] = useState<Card | null>(null), [seven, setSeven] = useState<Card | null>(null), [lifted, setLifted] = useState<number | null>(null), [chat, setChat] = useState(false), [showRound, setShowRound] = useState(false);
+  const pending = st.pendingMove, busy = !!pending || st.link !== 'online';
   const origins = useRef(new Map<number, DOMRect>()), arrivals = useRef(new Map<number, { from: DOMRect | null; delay: number }>()), seq = useRef(0);
   const seats = useMemo(() => new Map(room.seats.map((x) => [x.pid, x])), [room.seats]), name = (pid: string | null) => (pid === me ? t('You') : (seats.get(pid ?? '')?.name ?? '?'));
   const nameRef = useRef(name); nameRef.current = name;
@@ -72,13 +73,22 @@ export function Game({ s }: { s: Session }) {
     if (next.turn === mine && mine && (prev?.turn !== mine || deal)) { play('turn'); buzz(25); if (settings.get().notify) void notify(t('Your turn'), 'YEK! Arena'); }
   }), [s]);
   useEffect(() => { if (!banner) return; const h = setTimeout(() => setBanner(null), 1300); return () => clearTimeout(h); }, [banner]);
-  useEffect(() => { setBusy(false); setWild(null); setSeven(null); }, [g.v, g.roundNo]);
+  useEffect(() => { setWild(null); setSeven(null); }, [g.v, g.roundNo]);
   // Let the last card land before the summary covers the table.
   const ended = !!g.reveal; useEffect(() => { if (!ended) { setShowRound(false); return; } const h = setTimeout(() => setShowRound(true), Math.max(500, ms(1300))); return () => clearTimeout(h); }, [ended, g.roundNo]);
 
-  const send = async (m: Parameters<Session['move']>[0]) => { if (busy) return; setBusy(true); const ok = await s.move(m); if (!ok || m.t === 'uno' || m.t === 'catch') setBusy(false); };
-  const go = (c: Card, extra: { color?: Color; target?: string } = {}) => { const r = document.querySelector(`[data-card="${c.id}"]`)?.getBoundingClientRect(); if (r) origins.current.set(c.id, r); setLifted(null); void send({ t: 'play', card: c.id, ...extra }); };
+  const send = (m: Parameters<Session['move']>[0]) => s.move(m, g);
+  const go = (c: Card, extra: { color?: Color; target?: string } = {}) => {
+    if (busy) return;
+    const r = document.querySelector(`[data-card="${c.id}"]`)?.getBoundingClientRect();
+    if (r) origins.current.set(c.id, r);
+    setWild(null); setSeven(null); setLifted(null);
+    void send({ t: 'play', card: c.id, ...extra }).then((ok) => {
+      if (!ok && origins.current.get(c.id) === r) origins.current.delete(c.id);
+    });
+  };
   const choose = (c: Card) => {
+    if (busy) return;
     if (!g.playable.includes(c.id)) { setLifted(lifted === c.id ? null : c.id); if (myTurn) { buzz([15, 30, 15]); setLine(t('{card} does not fit here', { card: cardLabel(c) })); } return; }
     if (isWild(c) && g.hand.length > 1) return setWild(c); if (isWild(c)) return go(c, { color: 'red' });
     if (c.k === 'num' && c.n === 7 && g.rules.sevenZero && g.hand.length > 1) { const others = g.players.filter((p) => p.inRound && p.pid !== me); return others.length === 1 ? go(c, { target: others[0]!.pid }) : setSeven(c); }
@@ -121,7 +131,7 @@ export function Game({ s }: { s: Session }) {
         : order.map((p, i) => { const n = order.length, spread = n === 1 ? 0 : Math.min(76, 30 + n * 8), a = ((-90 + (n === 1 ? 0 : -spread + (2 * spread * i) / (n - 1))) * Math.PI) / 180; return <div key={p.pid} className="absolute z-10 -translate-x-1/2 -translate-y-1/2" style={{ left: `${50 + 42 * Math.cos(a)}%`, top: `${62 + 48 * Math.sin(a)}%` }}>{seat(p)}</div>; })}
       <div className={strip ? 'relative m-auto flex items-center gap-5 pb-1' : 'absolute left-1/2 top-[58%] flex -translate-x-1/2 -translate-y-1/2 items-center gap-5'} data-testid="piles">
         <Ring color={g.color} dir={g.dir} w={pw * 2.75 + 20} h={pw * 1.5 + gapH} />
-        <button type="button" data-at="pile" data-testid="pile" disabled={!canDraw || busy} aria-label={g.pending ? t('Take {n}', { n: g.pending }) : t('Draw a card')} onClick={() => void send({ t: 'draw' })} className={`relative rounded-lg ${canDraw && !g.playable.length ? 'pulse' : ''}`} style={{ width: pw }}><CardBack className="absolute -left-1 -top-1" /><CardBack className="relative" /><span className="wide absolute -left-2 -top-2.5 rounded-[3px] bg-white px-1.5 text-sm leading-5 text-coal">{g.drawCount}</span></button>
+        <button type="button" data-at="pile" data-testid="pile" aria-busy={pending?.t === 'draw'} disabled={!canDraw || busy} aria-label={g.pending ? t('Take {n}', { n: g.pending }) : t('Draw a card')} onClick={() => void send({ t: 'draw' })} className={`relative rounded-lg ${canDraw && !g.playable.length ? 'pulse' : ''}`} style={{ width: pw }}><CardBack className="absolute -left-1 -top-1" /><CardBack className="relative" /><span className="wide absolute -left-2 -top-2.5 rounded-[3px] bg-white px-1.5 text-sm leading-5 text-coal">{g.drawCount}</span></button>
         <div data-at="discard" className="relative" style={{ width: pw, height: pw * 1.5 }}>
           {g.recent.map((c, i) => <Discarded key={`${g.roundNo}-${c.id}`} card={c} color={i === g.recent.length - 1 ? g.color : null} from={() => { const r = origins.current.get(c.id); origins.current.delete(c.id); return r; }} />)}
         </div>
@@ -136,7 +146,7 @@ export function Game({ s }: { s: Session }) {
         <Me p={self!} seat={seats.get(me)} g={g} s={s} fx={fx[me]} emote={st.emotes[me]?.id} short={short} />
         {!short && <><p className="min-w-0 flex-1 text-[.95rem] font-bold leading-tight" aria-live="polite" data-testid="status">{status}<span className="block truncate text-sm font-normal text-white/80">{line}</span></p><Actions /></>}
       </div>
-      <Hand cards={hand} playable={g.playable} live={myTurn || g.playable.length > 0} w={cw} lifted={lifted} onLift={setLifted} onPick={choose} arrivals={arrivals.current} onFlick={(c) => { if (g.playable.includes(c.id)) choose(c); }} />
+      <Hand busy={busy} pendingCard={pending?.t === 'play' ? pending.card : null} cards={hand} playable={g.playable} live={myTurn || g.playable.length > 0} w={cw} lifted={lifted} onLift={setLifted} onPick={choose} arrivals={arrivals.current} onFlick={(c) => { if (g.playable.includes(c.id)) choose(c); }} />
       {short && <div className="mb-2 w-32 shrink-0"><p className="mb-1 text-sm font-bold leading-tight" aria-live="polite">{status}</p><Actions /></div>}
     </footer> : <footer className="safe-x relative z-10 pb-[max(.75rem,env(safe-area-inset-bottom))] text-center"><p className="font-bold" aria-live="polite">{status}</p><p className="text-sm text-white/85">{line}</p></footer>}
 
@@ -152,9 +162,9 @@ export function Game({ s }: { s: Session }) {
     const b = short ? 'min-h-10 px-2 text-sm' : '';
     return <div className={`flex ${short ? 'flex-col gap-1.5' : 'items-center gap-2'}`}>
       {g.canUno && <button type="button" data-testid="uno" onClick={() => void send({ t: 'uno' })} className={`btn btn-go wide pulse ${b} ${short ? '' : 'min-h-14 text-lg'}`}>YEK!</button>}
-      {myTurn && g.phase === 'challenge' && <><Btn tone="go" className={b} data-testid="challenge" disabled={busy} onClick={() => void send({ t: 'challenge' })}>{t('Challenge')}</Btn><Btn tone="alt" className={b} data-testid="accept" disabled={busy} onClick={() => void send({ t: 'accept' })}>{t('Take {n}', { n: g.pending })}</Btn></>}
-      {canDraw && <Btn tone="alt" className={b} data-testid="draw" disabled={busy} onClick={() => void send({ t: 'draw' })}>{g.pending ? t('Take {n}', { n: g.pending }) : t('Draw')}</Btn>}
-      {canPass && <Btn tone="alt" className={b} data-testid="pass" disabled={busy} onClick={() => void send({ t: 'pass' })}>{t('Pass')}</Btn>}
+      {myTurn && g.phase === 'challenge' && <><Btn tone="go" className={b} data-testid="challenge" busy={pending?.t === 'challenge'} disabled={busy} onClick={() => void send({ t: 'challenge' })}>{t('Challenge')}</Btn><Btn tone="alt" className={b} data-testid="accept" busy={pending?.t === 'accept'} disabled={busy} onClick={() => void send({ t: 'accept' })}>{t('Take {n}', { n: g.pending })}</Btn></>}
+      {canDraw && <Btn tone="alt" className={b} data-testid="draw" busy={pending?.t === 'draw'} disabled={busy} onClick={() => void send({ t: 'draw' })}>{g.pending ? t('Take {n}', { n: g.pending }) : t('Draw')}</Btn>}
+      {canPass && <Btn tone="alt" className={b} data-testid="pass" busy={pending?.t === 'pass'} disabled={busy} onClick={() => void send({ t: 'pass' })}>{t('Pass')}</Btn>}
     </div>;
   }
 }
@@ -174,7 +184,7 @@ function FlyingBack({ f, done }: { f: Flight; done: () => void }) {
   return <div ref={ref} className="pointer-events-none fixed left-0 top-0 z-30 w-10"><CardBack /></div>;
 }
 
-function Hand({ cards, playable, live, w, lifted, onLift, onPick, onFlick, arrivals }: { cards: Card[]; playable: number[]; live: boolean; w: number; lifted: number | null; onLift: (id: number) => void; onPick: (c: Card) => void; onFlick: (c: Card) => void; arrivals: Map<number, { from: DOMRect | null; delay: number }> }) {
+function Hand({ busy, pendingCard, cards, playable, live, w, lifted, onLift, onPick, onFlick, arrivals }: { busy: boolean; pendingCard: number | null; cards: Card[]; playable: number[]; live: boolean; w: number; lifted: number | null; onLift: (id: number) => void; onPick: (c: Card) => void; onFlick: (c: Card) => void; arrivals: Map<number, { from: DOMRect | null; delay: number }> }) {
   const [ref, { w: room }] = useSize<HTMLDivElement>(), box = useRef<HTMLDivElement>(null), n = cards.length, least = room < 640 || matchMedia('(pointer: coarse)').matches ? 44 : 27, fit = (edge: number) => (n > 1 ? (room - 2 * edge - w) / (n - 1) : 0);
   // The outer cards of a fan lean outwards, so it needs more room at the sides. A hand too big for that lies straight and scrolls.
   // Overlapping cards are tappable only on the strip the next card leaves uncovered, so on small screens and touch screens that strip is never narrower than 44px: a bigger hand scrolls instead.
@@ -187,14 +197,14 @@ function Hand({ cards, playable, live, w, lifted, onLift, onPick, onFlick, arriv
   }, [fits, room]);
   // A hand that fits does not pan sideways at all, so a slightly diagonal tap (or a flick up) is never taken away as a scroll.
   return <div ref={ref} className="no-bar relative min-w-0 flex-1 touch-pan-x overflow-x-auto overflow-y-hidden" style={{ height: w * 1.5 + 40, touchAction: room > 0 && total + 2 * pad <= room ? 'none' : undefined }} data-testid="hand" role="group" aria-label={t('Your hand')}>
-    <div ref={box} className="relative h-full" style={{ width: Math.max(total + 2 * pad, 1) }}>{room > 0 && cards.map((c, i) => <HandCard key={c.id} card={c} w={w} x={start + i * step} tilt={fan ? (i - (n - 1) / 2) * lean : 0} ok={playable.includes(c.id)} live={live} up={lifted === c.id} lift={onLift} pick={onPick} flick={onFlick} arrive={arrivals} />)}</div></div>;
+    <div ref={box} className="relative h-full" style={{ width: Math.max(total + 2 * pad, 1) }}>{room > 0 && cards.map((c, i) => <HandCard key={c.id} busy={busy} pending={pendingCard === c.id} card={c} w={w} x={start + i * step} tilt={fan ? (i - (n - 1) / 2) * lean : 0} ok={playable.includes(c.id)} live={live} up={lifted === c.id} lift={onLift} pick={onPick} flick={onFlick} arrive={arrivals} />)}</div></div>;
 }
-function HandCard({ card, w, x, tilt, ok, live, up, lift, pick, flick, arrive }: { card: Card; w: number; x: number; tilt: number; ok: boolean; live: boolean; up: boolean; lift: (id: number) => void; pick: (c: Card) => void; flick: (c: Card) => void; arrive: Map<number, { from: DOMRect | null; delay: number }> }) {
+function HandCard({ busy, pending, card, w, x, tilt, ok, live, up, lift, pick, flick, arrive }: { busy: boolean; pending: boolean; card: Card; w: number; x: number; tilt: number; ok: boolean; live: boolean; up: boolean; lift: (id: number) => void; pick: (c: Card) => void; flick: (c: Card) => void; arrive: Map<number, { from: DOMRect | null; delay: number }> }) {
   const ref = useRef<HTMLButtonElement>(null), start = useRef<[number, number] | null>(null), flicked = useRef(false), base = (ok && live ? 12 : 0) + (up ? 14 : 0) - Math.abs(tilt) * 0.6;
   useLayoutEffect(() => { const a = arrive.get(card.id); if (a) { arrive.delete(card.id); flyIn(ref.current, a.from, a.delay); } }, [card.id]);
   // Without the one-tap setting the first touch lifts a card and the second one plays it. Keyboards always play directly.
   const click = (e: React.MouseEvent) => { if (flicked.current) { flicked.current = false; return; } if (!settings.get().oneTap && e.detail > 0 && ok && !up) { play('tap'); lift(card.id); } else pick(card); };
-  return <button ref={ref} type="button" data-card={card.id} data-playable={ok || undefined} data-lifted={up || undefined} aria-label={ok ? t('{card}, can be played', { card: cardLabel(card) }) : cardLabel(card)} onClick={click} className={`hand-card ${live && !ok ? 'brightness-[.72]' : ''}`} style={{ width: w, transform: `translate(${x}px, calc(${-base}px - var(--lift, 0px))) rotate(${tilt}deg)` }}
+  return <button ref={ref} type="button" disabled={busy} aria-busy={pending} data-card={card.id} data-playable={ok || undefined} data-lifted={up || undefined} aria-label={ok ? t('{card}, can be played', { card: cardLabel(card) }) : cardLabel(card)} onClick={click} className={`hand-card ${live && !ok ? 'brightness-[.72]' : ''}`} style={{ width: w, transform: `translate(${x}px, calc(${-base}px - var(--lift, 0px))) rotate(${tilt}deg)` }}
     onPointerDown={(e) => { start.current = [e.clientX, e.clientY]; flicked.current = false; }} onPointerUp={(e) => { const p = start.current; start.current = null; if (p && p[1] - e.clientY > 45 && Math.abs(p[0] - e.clientX) < 60) { flicked.current = true; flick(card); setTimeout(() => { flicked.current = false; }, 60); } }}><CardFace card={card} /></button>;
 }
 
